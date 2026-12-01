@@ -15,6 +15,14 @@ public class frmDoctor extends javax.swing.JInternalFrame {
      */
     public frmDoctor() {
         initComponents();
+        configurarDistribucion();
+        setContentPane(TemaClinica.pagina("Doctores", getContentPane()));
+    }
+
+    private void configurarDistribucion() {
+        Distribucion.prepararGrupo(jPanel1, 3, 48, txtDni, txtNombres, txtApellidos, cbxEspecialidad, cbxTurno);
+        Distribucion.formulario(this, jPanel1, Distribucion.grupo("ACCIONES", 4, 34,
+                btnRegistrar, btnConsultar, btnActualizar, btnEliminar), jScrollPane1);
     }
 
     /**
@@ -29,7 +37,7 @@ public class frmDoctor extends javax.swing.JInternalFrame {
         buttonGroup1 = new javax.swing.ButtonGroup();
         jPanel1 = new javax.swing.JPanel();
         txtDni = new javax.swing.JTextField();
-        txtCodigoCmp = new javax.swing.JTextField();
+        txtApellidos = new javax.swing.JTextField();
         txtNombres = new javax.swing.JTextField();
         btnRegistrar = new javax.swing.JButton();
         cbxEspecialidad = new javax.swing.JComboBox<>();
@@ -47,16 +55,16 @@ public class frmDoctor extends javax.swing.JInternalFrame {
 
         txtDni.setBorder(javax.swing.BorderFactory.createTitledBorder("DNI"));
 
-        txtCodigoCmp.setBorder(javax.swing.BorderFactory.createTitledBorder("CÓDIGO CMP"));
 
-        txtNombres.setBorder(javax.swing.BorderFactory.createTitledBorder("APELLIDOS Y NOMBRES"));
+        txtApellidos.setBorder(javax.swing.BorderFactory.createTitledBorder("APELLIDOS"));
+
+        txtNombres.setBorder(javax.swing.BorderFactory.createTitledBorder("NOMBRES"));
 
         btnRegistrar.setText("REGISTRAR");
 
-        cbxEspecialidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cbxEspecialidad.setBorder(javax.swing.BorderFactory.createTitledBorder("ESPECIALIDAD"));
 
-        cbxTurno.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbxTurno.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Mañana", "Tarde", "Noche" }));
         cbxTurno.setBorder(javax.swing.BorderFactory.createTitledBorder("TURNO"));
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -68,8 +76,8 @@ public class frmDoctor extends javax.swing.JInternalFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtCodigoCmp, javax.swing.GroupLayout.DEFAULT_SIZE, 248, Short.MAX_VALUE)
-                            .addComponent(txtDni)
+                            .addComponent(txtDni, javax.swing.GroupLayout.DEFAULT_SIZE, 248, Short.MAX_VALUE)
+                            .addComponent(txtApellidos)
                             .addComponent(txtNombres, javax.swing.GroupLayout.Alignment.TRAILING)))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(48, 48, 48)
@@ -86,16 +94,16 @@ public class frmDoctor extends javax.swing.JInternalFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(txtCodigoCmp, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(txtDni, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(txtApellidos, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addComponent(txtNombres, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(cbxEspecialidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17)
                 .addComponent(cbxTurno, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(43, 43, 43)
+                .addGap(18, 18, 18)
                 .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(8, Short.MAX_VALUE))
         );
@@ -103,14 +111,9 @@ public class frmDoctor extends javax.swing.JInternalFrame {
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 270, 380));
 
         tblDatos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ID", "DNI", "Apellidos", "Nombres", "Especialidad", "Turno"
             }
         ));
         jScrollPane1.setViewportView(tblDatos);
@@ -141,7 +144,7 @@ public class frmDoctor extends javax.swing.JInternalFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     public javax.swing.JTable tblDatos;
-    public javax.swing.JTextField txtCodigoCmp;
+    public javax.swing.JTextField txtApellidos;
     public javax.swing.JTextField txtDni;
     public javax.swing.JTextField txtNombres;
     // End of variables declaration//GEN-END:variables

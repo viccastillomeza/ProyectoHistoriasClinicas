@@ -4,17 +4,39 @@ import java.io.Serializable;
 
 public class Especialidad implements Serializable {
 
-    private String cod;
+    private static final long serialVersionUID = 8638767636127074750L;
+    private long id;
+    private String cod; // Código histórico de versiones anteriores.
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getCodigoId() { return "ESP-" + id; }
+
     private String nom;
     private String consultorio;
     private double costo;
+
+    public static Especialidad inicial(String nombre, String consultorio, double costo) {
+        Especialidad especialidad = new Especialidad();
+        especialidad.setNom(nombre);
+        especialidad.setConsultorio(consultorio);
+        especialidad.setCosto(costo);
+        return especialidad;
+    }
+
+    public static String claveNombre(String nombre) {
+        if (nombre == null) return "";
+        return java.text.Normalizer.normalize(nombre, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replaceAll("(?U)\\s+", " ").trim()
+                .toLowerCase(java.util.Locale.ROOT);
+    }
 
     public Especialidad() {
     }
 
     // Método para agregar una fila al JTable (igual que en Proyecto04)
-    public Object[] Registro(int num) {
-        Object[] fila = {num, cod, nom, consultorio, costo};
+    public Object[] Registro() {
+        Object[] fila = {getCodigoId(), nom, consultorio, costo};
         return fila;
     }
 

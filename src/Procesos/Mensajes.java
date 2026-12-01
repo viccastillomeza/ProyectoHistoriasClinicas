@@ -14,6 +14,11 @@ public class Mensajes {
         return JOptionPane.showInputDialog(msj);
     }//fin metodo
 
+    public static String Elegir(java.awt.Component padre, String titulo, String mensaje, java.util.List<String> opciones) {
+        return (String) JOptionPane.showInputDialog(padre, mensaje, titulo, JOptionPane.QUESTION_MESSAGE,
+                null, opciones.toArray(), opciones.get(0));
+    }
+
     // Muestra un cuadro de confirmación (Retorna 0 si el usuario presiona SI/OK)
     public static int Preguntar(String titulo, String msj) {
         return JOptionPane.showConfirmDialog(null,

@@ -37,9 +37,9 @@ public class ProcesosPacientes {
         f.btnNuevo.setEnabled(false);
         f.btnAgregar.setEnabled(false);
         f.btnCancelar.setEnabled(true);
-        f.btnBuscar.setEnabled(false);
+        f.btnBuscar.setEnabled(true);
         f.btnActualizar.setEnabled(true);
-        f.btnEliminar.setEnabled(false);
+        f.btnEliminar.setEnabled(true);
         f.Scroll.setEnabled(false);
     }
 
@@ -48,7 +48,7 @@ public class ProcesosPacientes {
         f.txtApellidos.setText("");
         f.txtNombres.setText("");
         f.txtEdad.setText("");
-        f.cbxSexo.setSelectedIndex(0);
+        f.cbxSexo.setSelectedIndex(-1);
         f.txtTelefono.setText("");
         f.txtDni.requestFocus();
     }

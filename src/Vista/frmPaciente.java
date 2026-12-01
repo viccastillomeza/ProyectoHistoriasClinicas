@@ -15,6 +15,18 @@ public class frmPaciente extends javax.swing.JInternalFrame {
      */
     public frmPaciente() {
         initComponents();
+        configurarDistribucion();
+        setContentPane(TemaClinica.pagina("Pacientes", getContentPane()));
+    }
+
+    private void configurarDistribucion() {
+        Distribucion.prepararGrupo(jPanel1, 3, 48, txtDni, txtNombres, txtApellidos, txtEdad, cbxSexo, txtTelefono);
+        Distribucion.prepararGrupo(jPanel2, 3, 34, btnNuevo, btnAgregar, btnCancelar);
+        Distribucion.prepararGrupo(jPanel3, 3, 34, btnBuscar, btnActualizar, btnEliminar);
+        javax.swing.JPanel acciones = new javax.swing.JPanel(new java.awt.GridLayout(1, 2, 10, 0));
+        acciones.add(jPanel2);
+        acciones.add(jPanel3);
+        Distribucion.formulario(this, jPanel1, acciones, Scroll);
     }
 
     /**
@@ -49,7 +61,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("DATOS DEL PACIENTE"));
 
-        txtEdad.setToolTipText("");
         txtEdad.setBorder(javax.swing.BorderFactory.createTitledBorder("EDAD"));
 
         txtDni.setBorder(javax.swing.BorderFactory.createTitledBorder("DNI"));
@@ -59,7 +70,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
 
         txtNombres.setBorder(javax.swing.BorderFactory.createTitledBorder("NOMBRES"));
 
-        txtTelefono.setToolTipText("");
         txtTelefono.setBorder(javax.swing.BorderFactory.createTitledBorder("TELEFONO"));
 
         cbxSexo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "MASCULINO", "FEMENINO" }));
@@ -139,14 +149,9 @@ public class frmPaciente extends javax.swing.JInternalFrame {
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 260, 330, 60));
 
         tblDatos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ID", "DNI", "Apellidos", "Nombres", "Edad", "Sexo", "Teléfono"
             }
         ));
         Scroll.setViewportView(tblDatos);

@@ -3,6 +3,13 @@ package Modelo;
 import java.io.Serializable;
 
 public class Paciente implements Serializable {
+    private static final long serialVersionUID = -59730787959153215L;
+    private long id;
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getCodigoId() { return "PAC-" + id; }
+
 
     private String dni;
     private String apellidos;
@@ -26,7 +33,7 @@ public class Paciente implements Serializable {
 
     // Devuelve la fila lista para el JTable
     public Object[] getRegistro() {
-        Object[] fila = {dni, apellidos, nombres, edad, sexo, telefono};
+        Object[] fila = {getCodigoId(), dni, apellidos, nombres, edad, sexo, telefono};
         return fila;
     }
 

@@ -5,6 +5,8 @@ import Modelo.HistoriaClinica;
 import Persistencia.AlmacenarHistorias;
 import Procesos.Mensajes;
 import Procesos.ProcesosReportes;
+import Procesos.SeleccionRegistro;
+import Vista.DetalleAtencion;
 import Vista.frmReportes;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -21,6 +23,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 public class ControlReportes implements ActionListener {
 
     frmReportes vista;
+    private final DetalleAtencion detalleMedico;
+    private final DetalleAtencion detalleRango;
     ListaHistorias listaHistorias;
     PilaAtenciones pilaMedico;
     ColaAtenciones colaRango;
@@ -32,7 +36,7 @@ public class ControlReportes implements ActionListener {
         this.pilaMedico = new PilaAtenciones();
         this.colaRango = new ColaAtenciones();
 
-        // Escuchamos los botones 
+        // Escuchamos los botones de RF-08 (Pila) y RF-09 (Cola)
         this.vista.btnConsultarMedico.addActionListener(this);
         this.vista.btnDesapilar.addActionListener(this);
         this.vista.btnConsultarRango.addActionListener(this);
@@ -42,15 +46,20 @@ public class ControlReportes implements ActionListener {
         this.vista.btnGenerarPdf.addActionListener(this);
 
         ProcesosReportes.CargarCombos(vista);
+        detalleMedico = new DetalleAtencion(vista.tblPila, vista.txaResumenPila);
+        detalleRango = new DetalleAtencion(vista.tblCola, vista.txaResumenCola);
+        ProcesosReportes.MostrarPila(vista.tblPila, pilaMedico, detalleMedico);
+        ProcesosReportes.MostrarCola(vista.tblCola, colaRango, detalleRango);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
 
-        //ATENCIONES QUE HIZO UN MÉDICO DURANTE EL DÍA (PILA)
-        
+        // ============================================================
+        // RF-08: ATENCIONES QUE HIZO UN MÉDICO DURANTE EL DÍA (PILA)
+        // ============================================================
         if (e.getSource() == vista.btnConsultarMedico) {
-            String doctorSel = vista.cbxDoctor.getSelectedItem().toString();
+            String doctorSel = SeleccionRegistro.normalizar(vista.cbxDoctor.getSelectedItem().toString());
             String fechaDia = vista.txtFechaDia.getText().trim();
 
             if (fechaDia.isEmpty()) {
@@ -68,7 +77,7 @@ public class ControlReportes implements ActionListener {
                 NodoHistoria aux = listaHistorias.getIni();
                 while (aux != null) {
                     HistoriaClinica hc = aux.getDato();
-                    if (hc.getDoctor().equalsIgnoreCase(doctorSel)) {
+                    if (SeleccionRegistro.normalizar(hc.getDoctor()).equals(doctorSel)) {
                         try {
                             LocalDate fechaHc = ProcesosReportes.ConvertirFecha(hc.getFecha());
                             if (fechaHc.isEqual(fechaBuscada)) {
@@ -81,7 +90,7 @@ public class ControlReportes implements ActionListener {
                     aux = aux.getSig();
                 }
 
-                ProcesosReportes.MostrarPila(vista.tblPila, pilaMedico, vista);
+                ProcesosReportes.MostrarPila(vista.tblPila, pilaMedico, detalleMedico);
 
             } catch (DateTimeParseException ex) {
                 Mensajes.Mostrar("Formato de fecha incorrecto. Use dd/MM/yyyy (Ejemplo: 26/11/2026).");
@@ -97,11 +106,13 @@ public class ControlReportes implements ActionListener {
                 HistoriaClinica retirada = pilaMedico.Desapilar();
                 Mensajes.Mostrar("Se desapiló (POP) la última atención de la vista:\n"
                         + "Historia: " + retirada.getNumHistoria() + " | Paciente: " + retirada.getNombrePaciente());
-                ProcesosReportes.MostrarPila(vista.tblPila, pilaMedico, vista);
+                ProcesosReportes.MostrarPila(vista.tblPila, pilaMedico, detalleMedico);
             }
         }
 
-        //ATENCIONES POR RANGO DE FECHAS Y ESPECIALIDAD (COLA DE PRIORIDAD)
+        // =========================================================================
+        // RF-09: ATENCIONES POR RANGO DE FECHAS Y ESPECIALIDAD (COLA DE PRIORIDAD)
+        // =========================================================================
         if (e.getSource() == vista.btnConsultarRango) {
             String espSel = vista.cbxEspecialidad.getSelectedItem().toString();
             String fInicioTxt = vista.txtFechaInicio.getText().trim();
@@ -144,14 +155,14 @@ public class ControlReportes implements ActionListener {
                     aux = aux.getSig();
                 }
 
-                ProcesosReportes.MostrarCola(vista.tblCola, colaRango, vista);
+                ProcesosReportes.MostrarCola(vista.tblCola, colaRango, detalleRango);
 
             } catch (DateTimeParseException ex) {
                 Mensajes.Mostrar("Verifique el formato de las fechas. Use dd/MM/yyyy.");
             }
         }
 
-        // Demostración de operación POLL sobre la Cola de Prioridad
+        // Demostración de operación POLL sobre la Cola de Prioridad (RF-09)
         if (e.getSource() == vista.btnDesencolar) {
             if (colaRango.EstaVacia()) {
                 Mensajes.Mostrar("La cola está vacía. Realice primero una consulta.");
@@ -160,10 +171,12 @@ public class ControlReportes implements ActionListener {
                 Mensajes.Mostrar("Se desencoló (POLL) la atención más prioritaria de la vista:\n"
                         + "Historia: " + atendida.getNumHistoria() + " | Paciente: " + atendida.getNombrePaciente()
                         + "\nPrioridad: " + atendida.getPrioridad());
-                ProcesosReportes.MostrarCola(vista.tblCola, colaRango, vista);
+                ProcesosReportes.MostrarCola(vista.tblCola, colaRango, detalleRango);
             }
         }
-        // BUSCAR HISTORIA DEL PACIENTE Y GENERAR / VER EN PDF
+        // ============================================================
+        // RF-10: BUSCAR HISTORIA DEL PACIENTE Y GENERAR / VER EN PDF
+        // ============================================================
         if (e.getSource() == vista.btnBuscarPdf) {
             String dni = vista.txtDniPdf.getText().trim();
             if (dni.isEmpty()) {

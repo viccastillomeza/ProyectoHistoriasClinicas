@@ -17,6 +17,16 @@ public class frmLogin extends javax.swing.JFrame {
      */
     public frmLogin() {
         initComponents();
+        javax.swing.JPanel campos = Distribucion.panel();
+        campos.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 16, 16, 16));
+        campos.add(Distribucion.fila(1, 48, txtUsuario, txtClave), java.awt.BorderLayout.CENTER);
+        campos.add(Distribucion.fila(2, 36, btnIngresar, btnSalir), java.awt.BorderLayout.SOUTH);
+        campos.setPreferredSize(new java.awt.Dimension(340, 178));
+        setContentPane(TemaClinica.pagina("Acceso al sistema", campos));
+        pack();
+        setLocationRelativeTo(null);
+        setResizable(false);
+        getRootPane().setDefaultButton(btnIngresar);
     }
 
     /**
@@ -30,7 +40,7 @@ public class frmLogin extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         txtUsuario = new javax.swing.JTextField();
-        txtClave = new javax.swing.JTextField();
+        txtClave = new javax.swing.JPasswordField();
         btnIngresar = new javax.swing.JButton();
         btnSalir = new javax.swing.JButton();
 
@@ -79,14 +89,14 @@ public class frmLogin extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new frmLogin().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> Principal.Main.main(new String[0]));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JButton btnIngresar;
     public javax.swing.JButton btnSalir;
     public javax.swing.JPanel jPanel1;
-    public javax.swing.JTextField txtClave;
+    public javax.swing.JPasswordField txtClave;
     public javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
 }

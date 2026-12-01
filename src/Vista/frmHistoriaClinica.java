@@ -15,6 +15,20 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
      */
     public frmHistoriaClinica() {
         initComponents();
+        configurarDistribucion();
+        setContentPane(TemaClinica.pagina("Atención médica", getContentPane()));
+    }
+
+    private void configurarDistribucion() {
+        javax.swing.JPanel dni = Distribucion.panel();
+        txtDniPaciente.setPreferredSize(new java.awt.Dimension(140, 46));
+        dni.add(txtDniPaciente, java.awt.BorderLayout.CENTER);
+        dni.add(btnValidarDni, java.awt.BorderLayout.EAST);
+        Distribucion.prepararGrupo(jPanel1, 3, 46, dni, txtNombresPaciente, txtApellidosPaciente,
+                cbxEspecialidad, cbxDoctor, txtFecha, cbxPrioridad, txtDiagnostico, txtTratamiento);
+        Distribucion.formulario(this, jPanel1, Distribucion.grupo("ACCIONES Y BÚSQUEDA", 4, 32,
+                btnRegistrar, btnCargarSeleccion, btnActualizar, btnEliminar,
+                btnBuscarDni, btnBuscarNombre, btnOrdenar, btnMostrarTodos), jScrollPane1);
     }
 
     /**
@@ -33,10 +47,10 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
         txtDiagnostico = new javax.swing.JTextField();
         cbxDoctor = new javax.swing.JComboBox<>();
         cbxPrioridad = new javax.swing.JComboBox<>();
-        txtNumHistoria = new javax.swing.JTextField();
+        txtApellidosPaciente = new javax.swing.JTextField();
         cbxEspecialidad = new javax.swing.JComboBox<>();
         txtTratamiento = new javax.swing.JTextField();
-        txtNombrePaciente = new javax.swing.JTextField();
+        txtNombresPaciente = new javax.swing.JTextField();
         btnEliminar = new javax.swing.JButton();
         btnRegistrar = new javax.swing.JButton();
         btnCargarSeleccion = new javax.swing.JButton();
@@ -58,10 +72,10 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
         jPanel1.add(txtFecha, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, 192, 35));
 
         txtDniPaciente.setBorder(javax.swing.BorderFactory.createTitledBorder("DNI DEL PACIENTE"));
-        jPanel1.add(txtDniPaciente, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 65, 192, -1));
+        jPanel1.add(txtDniPaciente, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 22, 192, 38));
 
         btnValidarDni.setText("VALIDAR DNI");
-        jPanel1.add(btnValidarDni, new org.netbeans.lib.awtextra.AbsoluteConstraints(215, 74, 120, 30));
+        jPanel1.add(btnValidarDni, new org.netbeans.lib.awtextra.AbsoluteConstraints(215, 26, 120, 30));
 
         txtDiagnostico.setBorder(javax.swing.BorderFactory.createTitledBorder("DIAGNÓSTICO / DETALLE ATENCIÓN"));
         jPanel1.add(txtDiagnostico, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 110, 324, 90));
@@ -75,8 +89,8 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
         cbxPrioridad.setBorder(javax.swing.BorderFactory.createTitledBorder("PRIORIDAD / TRIAJE"));
         jPanel1.add(cbxPrioridad, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 60, 320, 40));
 
-        txtNumHistoria.setBorder(javax.swing.BorderFactory.createTitledBorder("N° HISTORIA"));
-        jPanel1.add(txtNumHistoria, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 24, 192, 35));
+        txtApellidosPaciente.setBorder(javax.swing.BorderFactory.createTitledBorder("APELLIDOS DEL PACIENTE"));
+        jPanel1.add(txtApellidosPaciente, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 65, 324, 40));
 
         cbxEspecialidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cbxEspecialidad.setBorder(javax.swing.BorderFactory.createTitledBorder("ESPECIALIDAD DE ATENCIÓN"));
@@ -85,49 +99,44 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
         txtTratamiento.setBorder(javax.swing.BorderFactory.createTitledBorder("TRATAMIENTO / RECETA"));
         jPanel1.add(txtTratamiento, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 210, 324, 40));
 
-        txtNombrePaciente.setBorder(javax.swing.BorderFactory.createTitledBorder("APELLIDOS Y NOMBRES DEL PACIENTE"));
-        jPanel1.add(txtNombrePaciente, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 110, 324, 40));
+        txtNombresPaciente.setBorder(javax.swing.BorderFactory.createTitledBorder("NOMBRES DEL PACIENTE"));
+        jPanel1.add(txtNombresPaciente, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 110, 324, 40));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 260));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 892, 260));
 
         btnEliminar.setText("ELIMINAR");
-        getContentPane().add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 270, 210, -1));
+        getContentPane().add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(684, 270, 202, -1));
 
-        btnRegistrar.setText("REGISTRO");
-        getContentPane().add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 270, 210, -1));
+        btnRegistrar.setText("REGISTRAR");
+        getContentPane().add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 270, 202, -1));
 
         btnCargarSeleccion.setText("CARGA PARA EDITAR");
-        getContentPane().add(btnCargarSeleccion, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 270, 210, -1));
+        getContentPane().add(btnCargarSeleccion, new org.netbeans.lib.awtextra.AbsoluteConstraints(235, 270, 202, -1));
 
         btnActualizar.setText("ACTUALIZAR");
-        getContentPane().add(btnActualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 270, 210, -1));
+        getContentPane().add(btnActualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(459, 270, 202, -1));
 
         btnBuscarDni.setText("BUSCAR POR DNI");
-        getContentPane().add(btnBuscarDni, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 210, -1));
+        getContentPane().add(btnBuscarDni, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 202, -1));
 
         btnBuscarNombre.setText("BUSCAR POR NOMBRE");
-        getContentPane().add(btnBuscarNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 300, 210, -1));
+        getContentPane().add(btnBuscarNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(235, 300, 202, -1));
 
-        btnOrdenar.setText("ORDENAR A-Z");
-        getContentPane().add(btnOrdenar, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 300, 210, -1));
+        btnOrdenar.setText("ORDENAR POR ID");
+        getContentPane().add(btnOrdenar, new org.netbeans.lib.awtextra.AbsoluteConstraints(459, 300, 202, -1));
 
         btnMostrarTodos.setText("MOSTRAR TODOS");
-        getContentPane().add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 300, 210, -1));
+        getContentPane().add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(684, 300, 202, -1));
 
         tblDatos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ID", "DNI", "Apellidos", "Nombres", "Especialidad", "Doctor", "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"
             }
         ));
         jScrollPane1.setViewportView(tblDatos);
 
-        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 330, 900, 300));
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 330, 876, 237));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -156,8 +165,8 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
     public javax.swing.JTextField txtDiagnostico;
     public javax.swing.JTextField txtDniPaciente;
     public javax.swing.JTextField txtFecha;
-    public javax.swing.JTextField txtNombrePaciente;
-    public javax.swing.JTextField txtNumHistoria;
+    public javax.swing.JTextField txtNombresPaciente;
+    public javax.swing.JTextField txtApellidosPaciente;
     public javax.swing.JTextField txtTratamiento;
     // End of variables declaration//GEN-END:variables
 }

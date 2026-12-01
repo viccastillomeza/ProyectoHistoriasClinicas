@@ -6,7 +6,34 @@ import javax.swing.table.DefaultTableModel;
 
 public class ArbolPaciente implements Serializable {
 
+    private static final long serialVersionUID = 2488310708673170481L;
+    private long ultimoId;
     private NodoPaciente Raiz;
+
+    // Los archivos de versiones anteriores no guardaban ID. El orden es estable.
+    private void readObject(java.io.ObjectInputStream entrada)
+            throws java.io.IOException, ClassNotFoundException {
+        entrada.defaultReadObject();
+        for (NodoPaciente nodo : nodosEnOrden()) {
+            if (nodo.getElemento().getId() == 0) {
+                nodo.getElemento().setId(++ultimoId);
+            }
+        }
+    }
+
+    public java.util.List<NodoPaciente> nodosEnOrden() {
+        java.util.List<NodoPaciente> nodos = new java.util.ArrayList<>();
+        recoger(Raiz, nodos);
+        return nodos;
+    }
+
+    private void recoger(NodoPaciente actual, java.util.List<NodoPaciente> nodos) {
+        if (actual != null) {
+            recoger(actual.getIzq(), nodos);
+            nodos.add(actual);
+            recoger(actual.getDer(), nodos);
+        }
+    }
 
     public ArbolPaciente() {
         Raiz = null;
@@ -15,6 +42,7 @@ public class ArbolPaciente implements Serializable {
     // Método que agrega un nodo ordenado por Apellidos y Nombres
     public NodoPaciente AgregarPaciente(NodoPaciente Nodo, Paciente elemento) {
         if (Nodo == null) {
+            if (elemento.getId() == 0) elemento.setId(++ultimoId);
             NodoPaciente nuevo = new NodoPaciente(elemento);
             return nuevo;
         } else {
@@ -60,7 +88,7 @@ public class ArbolPaciente implements Serializable {
         if (Nodo == null) {
             return null;
         }
-        if (Nodo.getElemento().getDni().equalsIgnoreCase(dniBuscado)) {
+        if (dniBuscado != null && dniBuscado.equalsIgnoreCase(Nodo.getElemento().getDni())) {
             return Nodo;
         }
         NodoPaciente izq = BuscarPorDni(Nodo.getIzq(), dniBuscado);
@@ -95,6 +123,28 @@ public class ArbolPaciente implements Serializable {
         return auxiliar.getIzq();
     }//fin metodo
 
+    // Los homónimos se insertan por la izquierda. El ID distingue la ficha exacta.
+    public NodoPaciente eliminarPaciente(NodoPaciente nodo, Paciente buscado) {
+        if (nodo == null) return null;
+        int orden = buscado.NombreCompleto().compareToIgnoreCase(nodo.getElemento().NombreCompleto());
+        if (orden > 0) {
+            nodo.setDer(eliminarPaciente(nodo.getDer(), buscado));
+        } else if (orden < 0 || nodo.getElemento().getId() != buscado.getId()) {
+            nodo.setIzq(eliminarPaciente(nodo.getIzq(), buscado));
+        } else {
+            return quitarNodo(nodo);
+        }
+        return nodo;
+    }
+
+    private NodoPaciente quitarNodo(NodoPaciente nodo) {
+        if (nodo.getIzq() == null) return nodo.getDer();
+        if (nodo.getDer() == null) return nodo.getIzq();
+        nodo.setElemento(BuscarMayorIzquierda(nodo.getIzq()).getElemento());
+        nodo.setIzq(EliminarMayorIzquierda(nodo.getIzq()));
+        return nodo;
+    }
+
     // Método que busca un nodo por NombreCompleto y lo elimina
     public NodoPaciente Eliminar(NodoPaciente auxiliar, String dato) {
         if (auxiliar == null) {
@@ -104,11 +154,8 @@ public class ArbolPaciente implements Serializable {
             auxiliar.setIzq(Eliminar(auxiliar.getIzq(), dato));
         } else if (dato.compareToIgnoreCase(auxiliar.getElemento().NombreCompleto()) > 0) {
             auxiliar.setDer(Eliminar(auxiliar.getDer(), dato));
-        } else if (auxiliar.getIzq() != null && auxiliar.getDer() != null) {
-            auxiliar.setElemento(BuscarMayorIzquierda(auxiliar.getIzq()).getElemento());
-            auxiliar.setIzq(EliminarMayorIzquierda(auxiliar.getIzq()));
         } else {
-            auxiliar = (auxiliar.getIzq() != null) ? auxiliar.getIzq() : auxiliar.getDer();
+            return quitarNodo(auxiliar);
         }
         return auxiliar;
     }//fin metodo

@@ -17,6 +17,73 @@ public class frmMenu extends javax.swing.JFrame {
      */
     public frmMenu() {
         initComponents();
+        configurarPestanas();
+        TemaClinica.pestanas(pestanas);
+    }
+
+    private final javax.swing.JTabbedPane pestanas = new javax.swing.JTabbedPane();
+    private final javax.swing.JPanel[] paginas = new javax.swing.JPanel[6];
+    private final String[] titulos = {"Pacientes", "Doctores", "Especialidades",
+        "Atención médica", "Reportes", "Cerrar sesión"};
+    private int anterior = 0;
+    private boolean restaurando;
+
+    private void configurarPestanas() {
+        setJMenuBar(null);
+        getContentPane().removeAll();
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        dspEscritorio.setLayout(new java.awt.BorderLayout());
+        dspEscritorio.setBackground(javax.swing.UIManager.getColor("Panel.background"));
+        String[] grupos = {"Acceso y registro", "Acceso y registro", "Acceso y registro",
+            "Atención médica", "Consultas y reportes PDF", "Sistema"};
+        for (int i = 0; i < paginas.length; i++) {
+            paginas[i] = new javax.swing.JPanel(new java.awt.BorderLayout());
+            pestanas.addTab(titulos[i], paginas[i]);
+            pestanas.setToolTipTextAt(i, grupos[i]);
+        }
+        paginas[0].add(new javax.swing.JScrollPane(dspEscritorio), java.awt.BorderLayout.CENTER);
+        getContentPane().add(pestanas, java.awt.BorderLayout.CENTER);
+        pestanas.addChangeListener(e -> {
+            if (restaurando) return;
+            int indice = pestanas.getSelectedIndex();
+            if (indice == 5) {
+                int opcion = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "¿Deseas cerrar sesión?", "Cerrar sesión", javax.swing.JOptionPane.YES_NO_OPTION);
+                if (opcion == javax.swing.JOptionPane.YES_OPTION) {
+                    itemCerrarSesion.doClick(0);
+                } else {
+                    restaurando = true;
+                    pestanas.setSelectedIndex(anterior);
+                    restaurando = false;
+                }
+                return;
+            }
+            paginas[anterior].removeAll();
+            paginas[indice].add(new javax.swing.JScrollPane(dspEscritorio), java.awt.BorderLayout.CENTER);
+            paginas[indice].revalidate();
+            paginas[indice].repaint();
+            anterior = indice;
+            javax.swing.JMenuItem[] acciones = {itemPacientes, itemDoctores, itemEspecialidades,
+                itemHistorias, itemReportes};
+            acciones[indice].doClick(0);
+        });
+        dspEscritorio.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentResized(java.awt.event.ComponentEvent e) {
+                centrarContenido();
+            }
+        });
+        setMinimumSize(new java.awt.Dimension(650, 420));
+        setSize(1000, 700);
+        setLocationRelativeTo(null);
+    }
+
+    public void integrarFormulario(javax.swing.JInternalFrame frame) {
+        Distribucion.integrar(frame);
+    }
+
+    public void centrarContenido() {
+        dspEscritorio.doLayout();
+        dspEscritorio.revalidate();
     }
 
     /**
@@ -118,7 +185,7 @@ public class frmMenu extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new frmMenu().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> Principal.Main.main(new String[0]));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

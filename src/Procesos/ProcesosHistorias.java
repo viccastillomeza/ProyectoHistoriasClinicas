@@ -17,59 +17,69 @@ public class ProcesosHistorias {
         // 1. Cargar Especialidades (desde el Arreglo de Objetos)
         f.cbxEspecialidad.removeAllItems();
         ListaEspecialidades listaEsp = AlmacenarEspecialidades.Recuperar();
-        listaEsp.ActualizarCantidadEsp();
-        if (ListaEspecialidades.cantEsp == 0) {
-            f.cbxEspecialidad.addItem("MEDICINA GENERAL");
-            f.cbxEspecialidad.addItem("PEDIATRIA");
-            f.cbxEspecialidad.addItem("ODONTOLOGIA");
-        } else {
-            for (int i = 0; i < ListaEspecialidades.cantEsp; i++) {
-                f.cbxEspecialidad.addItem(listaEsp.RecuperarEsp(i).getNom());
-            }
+        for (int i = 0; i < listaEsp.cantidad(); i++) {
+            f.cbxEspecialidad.addItem(listaEsp.RecuperarEsp(i).getNom());
         }
 
-        // 2. Cargar Doctores (desde el ArrayList)
+        ListaDoctores doctores = AlmacenarDoctores.RecuperarListaDoc();
+        f.cbxEspecialidad.addActionListener(e -> filtrarDoctores(f, doctores));
+        filtrarDoctores(f, doctores);
+    }
+
+    private static void filtrarDoctores(frmHistoriaClinica f, ListaDoctores doctores) {
+        String especialidad = (String) f.cbxEspecialidad.getSelectedItem();
         f.cbxDoctor.removeAllItems();
-        ListaDoctores listaDoc = AlmacenarDoctores.RecuperarListaDoc();
-        if (listaDoc.CantidadDoc() == 0) {
-            f.cbxDoctor.addItem("SIN DOCTORES REGISTRADOS");
-        } else {
-            for (int i = 0; i < listaDoc.CantidadDoc(); i++) {
-                f.cbxDoctor.addItem(listaDoc.RecuperarDoc(i).getNombres());
+        if (especialidad != null) {
+            for (int i = 0; i < doctores.CantidadDoc(); i++) {
+                Modelo.Doctor doctor = doctores.RecuperarDoc(i);
+                if (especialidad.equalsIgnoreCase(doctor.getEspecialidad())) {
+                    f.cbxDoctor.addItem(doctor.getNombreCompleto());
+                }
             }
+        }
+        f.cbxDoctor.setEnabled(f.cbxDoctor.getItemCount() > 0);
+    }
+
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+
+    public static boolean fechaValida(String texto) {
+        if (texto == null || !texto.trim().matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")) return false;
+        try {
+            return LocalDate.parse(texto.trim(), FECHA).getYear() > 0;
+        } catch (java.time.format.DateTimeParseException ex) {
+            return false;
         }
     }
 
     // Devuelve la fecha actual del sistema en formato dd/MM/yyyy
     public static String FechaActual() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        return LocalDate.now().format(fmt);
+        return LocalDate.now().format(FECHA);
     }
 
     // Muestra todos los nodos de una ListaHistorias en el JTable
     public static void MostrarDatos(JTable tabla, ListaHistorias lista) {
         String titulos[] = {
-            "Nro", "N° Historia", "DNI", "Paciente",
+            "ID", "DNI", "Apellidos", "Nombres",
             "Especialidad", "Doctor", "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"
         };
         DefaultTableModel mt = new DefaultTableModel(null, titulos);
-        tabla.setModel(mt);
-
         NodoHistoria aux = lista.getIni();
-        int cont = 0;
         while (aux != null) {
-            cont++;
-            mt.addRow(aux.getDato().Registro(cont));
+            mt.addRow(aux.getDato().filaAtencion());
             aux = aux.getSig();
         }
+        SeleccionRegistro.mostrarPorId(tabla, mt);
+        // El identificador completo debe leerse incluso al reducir el ancho de otras columnas.
+        int anchoId = tabla.getFontMetrics(tabla.getFont()).stringWidth("HC-000000000000") + 22;
+        tabla.getColumnModel().getColumn(0).setMinWidth(anchoId);
     }
 
     // Lee los controles del formulario y crea un objeto HistoriaClinica
     public static HistoriaClinica LeerHistoria(frmHistoriaClinica f) {
         HistoriaClinica hc = new HistoriaClinica();
-        hc.setNumHistoria(f.txtNumHistoria.getText().trim());
         hc.setDniPaciente(f.txtDniPaciente.getText().trim());
-        hc.setNombrePaciente(f.txtNombrePaciente.getText().trim());
+        hc.setDatosPaciente(f.txtApellidosPaciente.getText().trim(), f.txtNombresPaciente.getText().trim());
         hc.setEspecialidad(f.cbxEspecialidad.getSelectedItem().toString());
         hc.setDoctor(f.cbxDoctor.getSelectedItem().toString());
         hc.setFecha(f.txtFecha.getText().trim());
@@ -81,26 +91,26 @@ public class ProcesosHistorias {
 
     // Limpia los campos y coloca la fecha actual automáticamente
     public static void LimpiarEntradas(frmHistoriaClinica f) {
-        f.txtNumHistoria.setText("");
-        f.txtNumHistoria.setEditable(true);
         f.txtDniPaciente.setText("");
-        f.txtNombrePaciente.setText("");
+        f.txtApellidosPaciente.setText("");
+        f.txtNombresPaciente.setText("");
         if (f.cbxEspecialidad.getItemCount() > 0) f.cbxEspecialidad.setSelectedIndex(0);
         if (f.cbxDoctor.getItemCount() > 0) f.cbxDoctor.setSelectedIndex(0);
         f.txtFecha.setText(FechaActual());
         f.cbxPrioridad.setSelectedIndex(2); // Por defecto: 3 - CONSULTA EXTERNA
         f.txtDiagnostico.setText("");
         f.txtTratamiento.setText("");
-        f.txtNumHistoria.requestFocus();
+        f.txtDniPaciente.requestFocusInWindow();
     }
 
     // Carga los datos de una historia en el formulario para editarla
     public static void MostrarUnaHistoria(HistoriaClinica hc, frmHistoriaClinica f) {
-        f.txtNumHistoria.setText(hc.getNumHistoria());
-        f.txtNumHistoria.setEditable(false); // Bloqueamos el N° Historia al actualizar
         f.txtDniPaciente.setText(hc.getDniPaciente());
-        f.txtNombrePaciente.setText(hc.getNombrePaciente());
+        f.txtApellidosPaciente.setText(hc.getApellidosPaciente());
+        f.txtNombresPaciente.setText(hc.getNombresPaciente());
+        f.cbxEspecialidad.setSelectedIndex(-1);
         f.cbxEspecialidad.setSelectedItem(hc.getEspecialidad());
+        f.cbxDoctor.setSelectedIndex(-1);
         f.cbxDoctor.setSelectedItem(hc.getDoctor());
         f.txtFecha.setText(hc.getFecha());
         f.cbxPrioridad.setSelectedItem(hc.getPrioridad());

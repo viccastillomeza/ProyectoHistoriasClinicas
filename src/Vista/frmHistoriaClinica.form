@@ -34,7 +34,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="0" y="0" width="910" height="260"/>
+          <AbsoluteConstraints x="0" y="0" width="892" height="260"/>
         </Constraint>
       </Constraints>
 
@@ -72,7 +72,7 @@
           </AuxValues>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="11" y="65" width="192" height="-1"/>
+              <AbsoluteConstraints x="11" y="22" width="192" height="38"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -85,7 +85,7 @@
           </AuxValues>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="215" y="74" width="120" height="30"/>
+              <AbsoluteConstraints x="215" y="26" width="120" height="30"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -160,11 +160,11 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JTextField" name="txtNumHistoria">
+        <Component class="javax.swing.JTextField" name="txtApellidosPaciente">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                <TitledBorder title="N&#xb0; HISTORIA"/>
+                <TitledBorder title="APELLIDOS DEL PACIENTE"/>
               </Border>
             </Property>
           </Properties>
@@ -173,7 +173,7 @@
           </AuxValues>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="11" y="24" width="192" height="35"/>
+              <AbsoluteConstraints x="11" y="65" width="324" height="40"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -220,11 +220,11 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JTextField" name="txtNombrePaciente">
+        <Component class="javax.swing.JTextField" name="txtNombresPaciente">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                <TitledBorder title="APELLIDOS Y NOMBRES DEL PACIENTE"/>
+                <TitledBorder title="NOMBRES DEL PACIENTE"/>
               </Border>
             </Property>
           </Properties>
@@ -248,20 +248,20 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="700" y="270" width="210" height="-1"/>
+          <AbsoluteConstraints x="684" y="270" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
     <Component class="javax.swing.JButton" name="btnRegistrar">
       <Properties>
-        <Property name="text" type="java.lang.String" value="REGISTRO"/>
+        <Property name="text" type="java.lang.String" value="REGISTRAR"/>
       </Properties>
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_VariableModifier" type="java.lang.Integer" value="1"/>
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="10" y="270" width="210" height="-1"/>
+          <AbsoluteConstraints x="10" y="270" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -274,7 +274,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="240" y="270" width="210" height="-1"/>
+          <AbsoluteConstraints x="235" y="270" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -287,7 +287,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="470" y="270" width="210" height="-1"/>
+          <AbsoluteConstraints x="459" y="270" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -300,7 +300,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="10" y="300" width="210" height="-1"/>
+          <AbsoluteConstraints x="10" y="300" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -313,20 +313,20 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="240" y="300" width="210" height="-1"/>
+          <AbsoluteConstraints x="235" y="300" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
     <Component class="javax.swing.JButton" name="btnOrdenar">
       <Properties>
-        <Property name="text" type="java.lang.String" value="ORDENAR A-Z"/>
+        <Property name="text" type="java.lang.String" value="ORDENAR POR ID"/>
       </Properties>
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_VariableModifier" type="java.lang.Integer" value="1"/>
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="470" y="300" width="210" height="-1"/>
+          <AbsoluteConstraints x="459" y="300" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -339,7 +339,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="700" y="300" width="210" height="-1"/>
+          <AbsoluteConstraints x="684" y="300" width="202" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -349,7 +349,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="10" y="330" width="900" height="300"/>
+          <AbsoluteConstraints x="10" y="330" width="876" height="237"/>
         </Constraint>
       </Constraints>
 
@@ -358,11 +358,17 @@
         <Component class="javax.swing.JTable" name="tblDatos">
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-              <Table columnCount="4" rowCount="4">
-                <Column editable="true" title="Title 1" type="java.lang.Object"/>
-                <Column editable="true" title="Title 2" type="java.lang.Object"/>
-                <Column editable="true" title="Title 3" type="java.lang.Object"/>
-                <Column editable="true" title="Title 4" type="java.lang.Object"/>
+              <Table columnCount="10" rowCount="0">
+                <Column editable="true" title="ID" type="java.lang.Object"/>
+                <Column editable="true" title="DNI" type="java.lang.Object"/>
+                <Column editable="true" title="Apellidos" type="java.lang.Object"/>
+                <Column editable="true" title="Nombres" type="java.lang.Object"/>
+                <Column editable="true" title="Especialidad" type="java.lang.Object"/>
+                <Column editable="true" title="Doctor" type="java.lang.Object"/>
+                <Column editable="true" title="Fecha" type="java.lang.Object"/>
+                <Column editable="true" title="Prioridad" type="java.lang.Object"/>
+                <Column editable="true" title="Diagnóstico" type="java.lang.Object"/>
+                <Column editable="true" title="Tratamiento" type="java.lang.Object"/>
               </Table>
             </Property>
           </Properties>

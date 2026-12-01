@@ -5,6 +5,34 @@ import java.io.Serializable;
 
 public class ListaHistorias implements Serializable {
 
+    private static final long serialVersionUID = 1026092075939885847L;
+
+    // El contador se guarda junto con las historias y sobrevive a las bajas.
+    private java.math.BigInteger ultimoNumero;
+
+    private void inicializarContador() {
+        if (ultimoNumero == null) {
+            ultimoNumero = java.math.BigInteger.ZERO;
+            for (NodoHistoria nodo = ini; nodo != null; nodo = nodo.getSig()) {
+                String id = nodo.getDato().getNumHistoria();
+                // La versión anterior generaba doce dígitos hexadecimales, a veces todos numéricos.
+                if (id != null && id.matches("(?i)HC-[0-9]+") && id.length() != 15) {
+                    ultimoNumero = ultimoNumero.max(new java.math.BigInteger(id.substring(3)));
+                }
+            }
+        }
+    }
+
+    public String nuevoId() {
+        inicializarContador();
+        String id;
+        do {
+            ultimoNumero = ultimoNumero.add(java.math.BigInteger.ONE);
+            id = "HC-" + ultimoNumero;
+        } while (BuscarPorNumero(id) != null);
+        return id;
+    }
+
     private NodoHistoria ini; // Primer nodo de la lista
     private NodoHistoria fin; // Último nodo de la lista
 
@@ -66,6 +94,7 @@ public class ListaHistorias implements Serializable {
 
     // 5. Eliminar un nodo por Número de Historia (mantenimiento RF-07)
     public boolean Eliminar(String numEliminar) {
+        inicializarContador();
         if (ini == null) {
             return false;
         }

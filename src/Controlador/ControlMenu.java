@@ -19,15 +19,16 @@ public class ControlMenu implements ActionListener {
         this.vista.itemCerrarSesion.addActionListener(this);
     }//fin constructor
 
-    // Método para limpiar el escritorio, agregar el JInternalFrame y centrarlo
+    // Sustituye el formulario y lo extiende por toda el área disponible.
     private void MostrarFrame(JInternalFrame iframe) {
+        for (JInternalFrame anterior : vista.dspEscritorio.getAllFrames()) anterior.dispose();
         vista.dspEscritorio.removeAll();
-        vista.dspEscritorio.add(iframe);
+        vista.integrarFormulario(iframe);
+        vista.dspEscritorio.add(iframe, java.awt.BorderLayout.CENTER);
+        vista.dspEscritorio.setPreferredSize(new java.awt.Dimension(900, iframe instanceof frmHistoriaClinica ? 470 : 380));
         iframe.setVisible(true);
-        // Centra el JInternalFrame en medio de dspEscritorio
-        int x = (vista.dspEscritorio.getWidth() - iframe.getWidth()) / 2;
-        int y = (vista.dspEscritorio.getHeight() - iframe.getHeight()) / 2;
-        iframe.setLocation(x, y);
+        vista.dspEscritorio.revalidate();
+        vista.centrarContenido();
         vista.dspEscritorio.repaint();
     }//fin metodo
 

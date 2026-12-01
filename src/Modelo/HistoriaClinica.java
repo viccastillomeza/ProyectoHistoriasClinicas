@@ -4,9 +4,11 @@ import java.io.Serializable;
 
 public class HistoriaClinica implements Serializable {
 
-    private String numHistoria;     // Ej: HC-001 (clave única de la atención)
+    private static final long serialVersionUID = -5257144043042507602L;
+    private String numHistoria; // ID permanente; también conserva los números de archivos anteriores.
     private String dniPaciente;
     private String nombrePaciente;
+    private String apellidosPaciente; // En archivos anteriores nombrePaciente contenía el nombre completo.
     private String especialidad;
     private String doctor;
     private String fecha;           // Formato dd/MM/yyyy (necesario para RF-08 y RF-09)
@@ -20,7 +22,7 @@ public class HistoriaClinica implements Serializable {
     // Devuelve los datos formateados como fila para el JTable
     public Object[] Registro(int num) {
         Object[] fila = {
-            num, numHistoria, dniPaciente, nombrePaciente,
+            num, numHistoria, dniPaciente, getNombrePaciente(),
             especialidad, doctor, fecha, prioridad, diagnostico, tratamiento
         };
         return fila;
@@ -33,8 +35,30 @@ public class HistoriaClinica implements Serializable {
     public String getDniPaciente() { return dniPaciente; }
     public void setDniPaciente(String dniPaciente) { this.dniPaciente = dniPaciente; }
 
-    public String getNombrePaciente() { return nombrePaciente; }
-    public void setNombrePaciente(String nombrePaciente) { this.nombrePaciente = nombrePaciente; }
+    public String getNombrePaciente() {
+        return (getApellidosPaciente() + " " + getNombresPaciente()).trim();
+    }
+
+    // Admite fuentes antiguas que solo conocen el nombre completo.
+    public void setNombrePaciente(String completo) {
+        apellidosPaciente = null;
+        nombrePaciente = completo;
+    }
+
+    public String getApellidosPaciente() { return apellidosPaciente == null ? "" : apellidosPaciente; }
+    public String getNombresPaciente() { return nombrePaciente == null ? "" : nombrePaciente; }
+
+    public void setDatosPaciente(String apellidos, String nombres) {
+        apellidosPaciente = apellidos;
+        nombrePaciente = nombres;
+    }
+
+    public boolean tieneNombreAnterior() { return apellidosPaciente == null; }
+
+    public Object[] filaAtencion() {
+        return new Object[]{numHistoria, dniPaciente, getApellidosPaciente(), getNombresPaciente(),
+                especialidad, doctor, fecha, prioridad, diagnostico, tratamiento};
+    }
 
     public String getEspecialidad() { return especialidad; }
     public void setEspecialidad(String especialidad) { this.especialidad = especialidad; }

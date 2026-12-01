@@ -1,168 +1,183 @@
 package Controlador;
 
-import Estructura.*;
+import Estructura.ArbolPaciente;
+import Estructura.ListaHistorias;
+import Estructura.NodoHistoria;
+import Estructura.NodoPaciente;
 import Modelo.HistoriaClinica;
-import Ordenamientos.OrdenarHistorias;
+import Modelo.Paciente;
 import Persistencia.AlmacenarHistorias;
 import Persistencia.AlmacenarPacientes;
 import Procesos.Mensajes;
 import Procesos.ProcesosHistorias;
+import Procesos.SeleccionRegistro;
+import Procesos.ValidacionFormulario;
 import Vista.frmHistoriaClinica;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
 
-public class ControlHistoria implements ActionListener {
+public class ControlHistoria {
+    private final frmHistoriaClinica vista;
+    private final ValidacionFormulario validacion;
+    private ListaHistorias lista;
+    private NodoHistoria editando;
 
-    frmHistoriaClinica vista;
-    ListaHistorias lista;
-    NodoHistoria nodoEditando = null; // Guarda el nodo seleccionado para actualizar
+    public ControlHistoria(frmHistoriaClinica vista) {
+        this.vista = vista;
+        validacion = new ValidacionFormulario(vista);
+        validacion.requerido(vista.txtDniPaciente, "DNI");
+        validacion.agregar(vista.txtFecha, "Fecha", "Ingresa una fecha válida en formato dd/MM/aaaa.",
+                () -> ProcesosHistorias.fechaValida(vista.txtFecha.getText()));
+        validacion.requerido(vista.txtApellidosPaciente, "Apellidos");
+        validacion.requerido(vista.txtNombresPaciente, "Nombres");
+        validacion.agregar(vista.cbxEspecialidad, "Especialidad", "Selecciona una especialidad del catálogo.",
+                () -> vista.cbxEspecialidad.getSelectedItem() != null);
 
-    public ControlHistoria(frmHistoriaClinica f) {
-        this.vista = f;
-        this.vista.btnValidarDni.addActionListener(this);
-        this.vista.btnRegistrar.addActionListener(this);
-        this.vista.btnBuscarDni.addActionListener(this);
-        this.vista.btnBuscarNombre.addActionListener(this);
-        this.vista.btnCargarSeleccion.addActionListener(this);
-        this.vista.btnActualizar.addActionListener(this);
-        this.vista.btnEliminar.addActionListener(this);
-        this.vista.btnOrdenar.addActionListener(this);
-        this.vista.btnMostrarTodos.addActionListener(this);
+        validacion.agregar(vista.cbxDoctor, "Doctor", "Selecciona un doctor de la especialidad. Si la lista está vacía, registra uno en Doctores.",
+                () -> vista.cbxDoctor.getSelectedIndex() >= 0);
 
+        SeleccionRegistro.preparar(vista.tblDatos);
+        vista.btnValidarDni.addActionListener(e -> validarDni());
+        vista.btnRegistrar.addActionListener(e -> guardar());
+        vista.btnActualizar.addActionListener(e -> guardar());
+        vista.btnBuscarDni.addActionListener(e -> buscar(true));
+        vista.btnBuscarNombre.addActionListener(e -> buscar(false));
+        vista.btnCargarSeleccion.addActionListener(e -> cargar());
+        vista.btnEliminar.addActionListener(e -> eliminar());
+        vista.btnMostrarTodos.addActionListener(e -> recargar());
+        vista.btnOrdenar.addActionListener(e -> SeleccionRegistro.ordenarPorId(vista.tblDatos));
         ProcesosHistorias.CargarCombos(vista);
-        ActualizarVista();
+        recargar();
     }
 
-    private void ActualizarVista() {
+    private void recargar() {
         lista = AlmacenarHistorias.Recuperar();
         ProcesosHistorias.MostrarDatos(vista.tblDatos, lista);
-        ProcesosHistorias.LimpiarEntradas(vista);
-        nodoEditando = null;
+        limpiarEdicion();
     }
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        // 1. Validar DNI en el Árbol Binario de Pacientes y autocompletar nombre
-        if (e.getSource() == vista.btnValidarDni) {
-            String dni = vista.txtDniPaciente.getText().trim();
-            if (dni.isEmpty()) {
-                Mensajes.Mostrar("Ingrese un DNI para validar en el registro de pacientes.");
-                return;
-            }
-            ArbolPaciente arbolPac = AlmacenarPacientes.RecuperarDeArchivo();
-            NodoPaciente encontrado = arbolPac.BuscarPorDni(arbolPac.getRaiz(), dni);
-            if (encontrado != null) {
-                vista.txtNombrePaciente.setText(encontrado.getElemento().NombreCompleto());
-                Mensajes.Mostrar("Paciente encontrado: " + encontrado.getElemento().NombreCompleto());
-            } else {
-                Mensajes.Mostrar("El DNI " + dni + " no está registrado en el módulo de Pacientes.");
-                vista.txtNombrePaciente.setText("");
-            }
+    private void limpiarEdicion() {
+        editando = null;
+        validacion.limpiar();
+        ProcesosHistorias.LimpiarEntradas(vista);
+        vista.btnRegistrar.setEnabled(true);
+        vista.btnActualizar.setEnabled(false);
+    }
+
+    private void validarDni() {
+        String dni = vista.txtDniPaciente.getText().trim();
+        if (dni.isEmpty()) {
+            validacion.mostrarNota("Escribe el DNI del paciente que deseas consultar.");
+            vista.txtDniPaciente.requestFocusInWindow();
+            return;
         }
+        ArbolPaciente pacientes = AlmacenarPacientes.RecuperarDeArchivo();
+        NodoPaciente encontrado = pacientes.BuscarPorDni(pacientes.getRaiz(), dni);
+        if (encontrado == null) {
+            vista.txtApellidosPaciente.setText("");
+            vista.txtNombresPaciente.setText("");
+            validacion.mostrarNota("No se encontró un paciente con ese DNI.");
+            return;
+        }
+        Paciente p = encontrado.getElemento();
+        vista.txtApellidosPaciente.setText(p.getApellidos());
+        vista.txtNombresPaciente.setText(p.getNombres());
+        validacion.mostrarNota("Paciente encontrado: " + p.NombreCompleto() + ".");
+    }
 
-        // 2. Registrar nueva Historia Clínica 
-        if (e.getSource() == vista.btnRegistrar) {
-            String numHc = vista.txtNumHistoria.getText().trim();
-            String dni = vista.txtDniPaciente.getText().trim();
-            String nom = vista.txtNombrePaciente.getText().trim();
-
-            if (numHc.isEmpty() || dni.isEmpty() || nom.isEmpty()) {
-                Mensajes.Mostrar("Complete N° de Historia, DNI y Nombre del Paciente.");
-                return;
-            }
-            if (lista.BuscarPorNumero(numHc) != null) {
-                Mensajes.Mostrar("Ya existe una historia clínica con el código: " + numHc);
-                return;
-            }
-            HistoriaClinica hc = ProcesosHistorias.LeerHistoria(vista);
+    private void guardar() {
+        if (!validacion.comprobar()) return;
+        HistoriaClinica hc = ProcesosHistorias.LeerHistoria(vista);
+        boolean nueva = editando == null;
+        if (nueva) {
+            hc.setNumHistoria(lista.nuevoId());
             lista.AgregarAlFinal(hc);
-            AlmacenarHistorias.Guardar(lista);
-            Mensajes.Mostrar("Historia clínica registrada correctamente en la Lista Enlazada.");
-            ActualizarVista();
+        } else {
+            hc.setNumHistoria(editando.getDato().getNumHistoria());
+            editando.setDato(hc);
         }
+        guardarYRecargar((nueva ? "Atención registrada." : "Atención actualizada.") + "\nID: " + hc.getNumHistoria());
+    }
 
-        // 3. Buscar Historias por DNI del paciente 
-        if (e.getSource() == vista.btnBuscarDni) {
-            String dni = Mensajes.Leer("Ingrese el DNI del paciente a buscar:");
-            if (dni != null && !dni.trim().isEmpty()) {
-                ListaHistorias filtrada = lista.BuscarPorDni(dni.trim());
-                if (filtrada.Cantidad() == 0) {
-                    Mensajes.Mostrar("No se encontraron historias clínicas para el DNI: " + dni);
-                } else {
-                    ProcesosHistorias.MostrarDatos(vista.tblDatos, filtrada);
-                }
+    private void guardarYRecargar(String mensaje) {
+        boolean guardado = AlmacenarHistorias.Guardar(lista);
+        recargar();
+        if (guardado) Mensajes.Mostrar(mensaje);
+    }
+
+    private void buscar(boolean porDni) {
+        String texto = Mensajes.Leer(porDni ? "Ingrese el DNI del paciente:" : "Ingrese apellidos o nombres del paciente:");
+        if (texto == null || texto.isBlank()) return;
+        ListaHistorias filtrada = porDni ? lista.BuscarPorDni(texto.trim()) : lista.BuscarPorNombres(texto.trim());
+        if (filtrada.Cantidad() == 0) {
+            Mensajes.Mostrar("No se encontraron atenciones con ese dato.");
+            return;
+        }
+        limpiarEdicion();
+        ProcesosHistorias.MostrarDatos(vista.tblDatos, filtrada);
+    }
+
+    private HistoriaClinica seleccionada() {
+        int fila = SeleccionRegistro.filaSeleccionada(vista.tblDatos);
+        if (fila < 0) return null;
+        String id = (String) vista.tblDatos.getModel().getValueAt(fila, 0);
+        NodoHistoria nodo = lista.BuscarPorNumero(id);
+        return nodo == null ? null : nodo.getDato();
+    }
+
+    private void cargar() {
+        HistoriaClinica hc = seleccionada();
+        if (hc == null) {
+            Mensajes.Mostrar("Selecciona la atención que deseas editar.");
+            return;
+        }
+        editando = lista.BuscarPorNumero(hc.getNumHistoria());
+        validacion.limpiar();
+        ProcesosHistorias.MostrarUnaHistoria(hc, vista);
+        vista.btnRegistrar.setEnabled(false);
+        vista.btnActualizar.setEnabled(true);
+        String nota = "Editando " + hc.getNumHistoria() + ". ";
+        validacion.mostrarNota(nota + (hc.tieneNombreAnterior()
+                ? "Separa los apellidos y los nombres del registro anterior."
+                : "Para registrar otra atención, pulsa Mostrar todos."));
+    }
+
+    private String descripcion(HistoriaClinica hc) {
+        return hc.getNumHistoria() + "  |  " + hc.getFecha() + "  |  " + hc.getNombrePaciente()
+                + "  |  DNI " + hc.getDniPaciente() + "  |  " + hc.getEspecialidad();
+    }
+
+    private HistoriaClinica buscarParaEliminar() {
+        String consulta = SeleccionRegistro.normalizar(Mensajes.Leer("Ingrese el ID de la atención o el DNI del paciente:"));
+        if (consulta.isEmpty()) return null;
+        List<HistoriaClinica> coincidencias = new ArrayList<>();
+        for (NodoHistoria nodo = lista.getIni(); nodo != null; nodo = nodo.getSig()) {
+            HistoriaClinica hc = nodo.getDato();
+            if (consulta.equals(SeleccionRegistro.normalizar(hc.getNumHistoria()))
+                    || consulta.equals(hc.getDniPaciente())) {
+                coincidencias.add(hc);
             }
         }
-
-        // 4. Buscar Historias por Nombres o Apellidos del paciente 
-        if (e.getSource() == vista.btnBuscarNombre) {
-            String nombre = Mensajes.Leer("Ingrese Apellidos o Nombres del paciente a buscar:");
-            if (nombre != null && !nombre.trim().isEmpty()) {
-                ListaHistorias filtrada = lista.BuscarPorNombres(nombre.trim());
-                if (filtrada.Cantidad() == 0) {
-                    Mensajes.Mostrar("No se encontraron historias clínicas para: " + nombre);
-                } else {
-                    ProcesosHistorias.MostrarDatos(vista.tblDatos, filtrada);
-                }
-            }
+        if (coincidencias.isEmpty()) {
+            Mensajes.Mostrar("No se encontró una atención con ese dato.");
+            return null;
         }
+        if (coincidencias.size() == 1) return coincidencias.get(0);
+        List<String> opciones = coincidencias.stream().map(this::descripcion).toList();
+        String elegida = Mensajes.Elegir(vista, "Seleccionar atención",
+                "Hay varias atenciones. Elige una por su ID y fecha:", opciones);
+        return elegida == null ? null : coincidencias.get(opciones.indexOf(elegida));
+    }
 
-        // 5. Cargar fila seleccionada de la tabla al formulario para editarla 
-        if (e.getSource() == vista.btnCargarSeleccion) {
-            int fila = vista.tblDatos.getSelectedRow();
-            if (fila == -1) {
-                Mensajes.Mostrar("Seleccione una fila de la tabla para cargar sus datos.");
-            } else {
-                // Columna 1 corresponde a "N° Historia"
-                String numHc = vista.tblDatos.getValueAt(fila, 1).toString();
-                nodoEditando = lista.BuscarPorNumero(numHc);
-                if (nodoEditando != null) {
-                    ProcesosHistorias.MostrarUnaHistoria(nodoEditando.getDato(), vista);
-                }
-            }
+    private void eliminar() {
+        HistoriaClinica hc = seleccionada();
+        if (hc == null) hc = buscarParaEliminar();
+        if (hc == null) return;
+        int respuesta = Mensajes.Preguntar("Confirmar eliminación", "¿Deseas eliminar esta atención?\n" + descripcion(hc));
+        if (respuesta == JOptionPane.YES_OPTION) {
+            lista.Eliminar(hc.getNumHistoria());
+            guardarYRecargar("Atención eliminada.");
         }
-
-        // 6. Actualizar datos de la historia clínica cargada 
-        if (e.getSource() == vista.btnActualizar) {
-            if (nodoEditando != null) {
-                HistoriaClinica hcActualizada = ProcesosHistorias.LeerHistoria(vista);
-                nodoEditando.setDato(hcActualizada);
-                AlmacenarHistorias.Guardar(lista);
-                Mensajes.Mostrar("Historia clínica actualizada correctamente.");
-                ActualizarVista();
-            } else {
-                Mensajes.Mostrar("Primero seleccione una fila y presione CARGAR PARA EDITAR.");
-            }
-        }
-
-        // 7. Eliminar una historia clínica seleccionada en la tabla 
-        if (e.getSource() == vista.btnEliminar) {
-            int fila = vista.tblDatos.getSelectedRow();
-            if (fila == -1) {
-                Mensajes.Mostrar("Seleccione una fila de la tabla para eliminar.");
-            } else {
-                String numHc = vista.tblDatos.getValueAt(fila, 1).toString();
-                int resp = Mensajes.Preguntar("Confirmar!!!", "¿Desea eliminar la historia clínica " + numHc + "?");
-                if (resp == 0) {
-                    lista.Eliminar(numHc);
-                    AlmacenarHistorias.Guardar(lista);
-                    Mensajes.Mostrar("Historia clínica eliminada.");
-                    ActualizarVista();
-                }
-            }
-        }
-
-        // 8. Ordenar la lista enlazada alfabéticamente por Nombre del Paciente
-        if (e.getSource() == vista.btnOrdenar) {
-            OrdenarHistorias.OrdenarPorNombrePaciente(lista);
-            AlmacenarHistorias.Guardar(lista);
-            ProcesosHistorias.MostrarDatos(vista.tblDatos, lista);
-            Mensajes.Mostrar("Historias clínicas ordenadas alfabéticamente por paciente.");
-        }
-
-        // 9. Restablecer la vista completa después de una búsqueda
-        if (e.getSource() == vista.btnMostrarTodos) {
-            ActualizarVista();
-        }
-    }//fin actionPerformed
-}//fin de la clase
+    }
+}

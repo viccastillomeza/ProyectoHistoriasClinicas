@@ -5,6 +5,8 @@ import javax.swing.table.DefaultTableModel;
 import Estructura.ListaDoctores;
 import Estructura.ListaEspecialidades;
 import Modelo.Doctor;
+import Modelo.Especialidad;
+import javax.swing.DefaultComboBoxModel;
 import Persistencia.AlmacenarEspecialidades;
 import Vista.frmDoctor;
 
@@ -12,35 +14,33 @@ public class ProcesosDoctores {
 
     // Carga en el ComboBox las especialidades guardadas en DatosEspecialidades.bin
     public static void CargarEspecialidades(frmDoctor f) {
-        f.cbxEspecialidad.removeAllItems();
-        ListaEspecialidades listaEsp = AlmacenarEspecialidades.Recuperar();
-        listaEsp.ActualizarCantidadEsp();
-        if (ListaEspecialidades.cantEsp == 0) {
-            // Especialidades por defecto si aún no se han registrado en el módulo
-            f.cbxEspecialidad.addItem("MEDICINA GENERAL");
-            f.cbxEspecialidad.addItem("PEDIATRIA");
-            f.cbxEspecialidad.addItem("ODONTOLOGIA");
-            f.cbxEspecialidad.addItem("OBSTETRICIA");
-        } else {
-            for (int i = 0; i < ListaEspecialidades.cantEsp; i++) {
-                f.cbxEspecialidad.addItem(listaEsp.RecuperarEsp(i).getNom());
-            }
+        String seleccion = (String) f.cbxEspecialidad.getSelectedItem();
+        ListaEspecialidades catalogo = AlmacenarEspecialidades.Recuperar();
+        String[] nombres = new String[catalogo.cantidad()];
+        boolean cambio = nombres.length != f.cbxEspecialidad.getItemCount();
+        for (int i = 0; i < nombres.length; i++) {
+            nombres[i] = catalogo.RecuperarEsp(i).getNom();
+            if (!cambio) cambio = !java.util.Objects.equals(nombres[i], f.cbxEspecialidad.getItemAt(i));
+        }
+        if (cambio) {
+            f.cbxEspecialidad.setModel(new DefaultComboBoxModel<>(nombres));
+            seleccionarValor(f.cbxEspecialidad, seleccion);
         }
     }
 
     public static void MostrarDatos(JTable tabla, ListaDoctores lista) {
-        String titulos[] = {"Nro", "Cód. CMP", "DNI", "Doctor(a)", "Especialidad", "Turno"};
+        String titulos[] = {"ID", "DNI", "Apellidos", "Nombres", "Especialidad", "Turno"};
         DefaultTableModel mt = new DefaultTableModel(null, titulos);
-        tabla.setModel(mt);
         for (int i = 0; i < lista.CantidadDoc(); i++) {
-            mt.addRow(lista.RecuperarDoc(i).Registro(i + 1));
+            mt.addRow(lista.RecuperarDoc(i).Registro());
         }
+        SeleccionRegistro.mostrarPorId(tabla, mt);
     }
 
     public static Doctor LeerDoctor(frmDoctor f) {
         Doctor doc = new Doctor();
-        doc.setCodCmp(f.txtCodigoCmp.getText().trim());
         doc.setDni(f.txtDni.getText().trim());
+        doc.setApellidos(f.txtApellidos.getText().trim());
         doc.setNombres(f.txtNombres.getText().trim());
         doc.setEspecialidad(f.cbxEspecialidad.getSelectedItem().toString());
         doc.setTurno(f.cbxTurno.getSelectedItem().toString());
@@ -48,22 +48,31 @@ public class ProcesosDoctores {
     }
 
     public static void LimpiarEntradas(frmDoctor f) {
-        f.txtCodigoCmp.setText("");
         f.txtDni.setText("");
+        f.txtApellidos.setText("");
         f.txtNombres.setText("");
-        if (f.cbxEspecialidad.getItemCount() > 0) {
-            f.cbxEspecialidad.setSelectedIndex(0);
-        }
-        f.cbxTurno.setSelectedIndex(0);
-        f.txtCodigoCmp.requestFocus();
+        f.cbxEspecialidad.setSelectedIndex(-1);
+        f.cbxTurno.setSelectedIndex(-1);
+        f.txtDni.requestFocusInWindow();
     }
 
     public static void MostrarUnDoctor(Doctor doc, frmDoctor f) {
-        f.txtCodigoCmp.setText(doc.getCodCmp());
         f.txtDni.setText(doc.getDni());
+        f.txtApellidos.setText(doc.getApellidos());
         f.txtNombres.setText(doc.getNombres());
-        f.cbxEspecialidad.setSelectedItem(doc.getEspecialidad());
-        f.cbxTurno.setSelectedItem(doc.getTurno());
-        f.txtCodigoCmp.requestFocus();
+        seleccionarValor(f.cbxEspecialidad, doc.getEspecialidad());
+        seleccionarValor(f.cbxTurno, doc.getTurno());
+        f.txtDni.requestFocusInWindow();
+    }
+    private static void seleccionarValor(javax.swing.JComboBox<String> combo, String valor) {
+        combo.setSelectedIndex(-1);
+        if (valor == null || valor.isBlank()) return;
+        String clave = Especialidad.claveNombre(valor);
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (clave.equals(Especialidad.claveNombre(combo.getItemAt(i)))) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
     }
 }//fin clase

@@ -8,28 +8,36 @@ import Persistencia.AlmacenarEspecialidades;
 import Procesos.Mensajes;
 import Procesos.ProcesosEspecialidades;
 import Vista.frmEspecialidad;
+import Procesos.ValidacionFormulario;
+import Procesos.SeleccionRegistro;
 
 public class ControlEspecialidad implements ActionListener {
 
+    private final ValidacionFormulario validacion;
     frmEspecialidad vista;
     ListaEspecialidades Lista;
     int pos = -1; // Guarda la posición buscada para actualizar
 
     public ControlEspecialidad(frmEspecialidad f) {
         this.vista = f;
+        validacion = new ValidacionFormulario(vista);
+        validacion.requerido(vista.txtNombre, "Especialidades");
+        validacion.requerido(vista.txtConsultorio, "Consultorio");
+        validacion.agregar(vista.txtCosto, "Costo", "Ingresa un importe igual o mayor que cero, por ejemplo 25,50.",
+                () -> ProcesosEspecialidades.costoValido(vista.txtCosto.getText()));
+        SeleccionRegistro.preparar(vista.tblDatos);
         this.vista.btnRegistrar.addActionListener(this);
         this.vista.btnConsultar.addActionListener(this);
         this.vista.btnActualizar.addActionListener(this);
         this.vista.btnEliminar.addActionListener(this);
 
-        Lista = new ListaEspecialidades(30);
         ActualizarVista();
     }
 
     private void ActualizarVista() {
+        validacion.limpiar();
         Lista = AlmacenarEspecialidades.Recuperar();
-        Lista.ActualizarCantidadEsp();
-        ProcesosEspecialidades.MostrarDatos(vista.tblDatos, Lista.getLista(), ListaEspecialidades.cantEsp);
+        ProcesosEspecialidades.MostrarDatos(vista.tblDatos, Lista.getLista(), Lista.cantidad());
         ProcesosEspecialidades.LimpiarEntradas(vista);
         pos = -1;
     }
@@ -37,20 +45,21 @@ public class ControlEspecialidad implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == vista.btnRegistrar) {
+            if (!validacion.comprobar()) return;
             Especialidad esp = ProcesosEspecialidades.LeerEspecialidad(vista);
             Lista.AgregarEsp(esp);
-            AlmacenarEspecialidades.Guardar(Lista);
-            Mensajes.Mostrar("Especialidad médica registrada correctamente.");
+            if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Especialidad médica registrada.\nID: " + esp.getCodigoId());
             ActualizarVista();
         }
 
         if (e.getSource() == vista.btnConsultar) {
-            String codbuscado = Mensajes.Leer("Ingrese el código de especialidad a buscar:");
-            if (codbuscado != null) {
-                pos = Lista.BuscarEsp(codbuscado);
+            String idBuscado = Mensajes.Leer("Ingrese el ID de la especialidad (por ejemplo, ESP-1) a buscar:");
+            if (idBuscado != null) {
+                pos = Lista.BuscarEsp(idBuscado);
                 if (pos == -1) {
-                    Mensajes.Mostrar("El código " + codbuscado + " no existe.");
+                    Mensajes.Mostrar("El ID " + idBuscado + " no existe.");
                 } else {
+                    validacion.limpiar();
                     ProcesosEspecialidades.MostrarUnaEspecialidad(Lista.RecuperarEsp(pos), vista);
                 }
             }
@@ -58,10 +67,10 @@ public class ControlEspecialidad implements ActionListener {
 
         if (e.getSource() == vista.btnActualizar) {
             if (pos != -1) {
+                if (!validacion.comprobar()) return;
                 Especialidad nuevaEsp = ProcesosEspecialidades.LeerEspecialidad(vista);
                 Lista.ActualizarEsp(pos, nuevaEsp);
-                AlmacenarEspecialidades.Guardar(Lista);
-                Mensajes.Mostrar("Datos de la especialidad actualizados.");
+                if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Datos de la especialidad actualizados.");
                 ActualizarVista();
             } else {
                 Mensajes.Mostrar("Primero consulte una especialidad para actualizarla.");
@@ -69,16 +78,21 @@ public class ControlEspecialidad implements ActionListener {
         }
 
         if (e.getSource() == vista.btnEliminar) {
-            String codbuscado = Mensajes.Leer("Ingrese el código de especialidad a eliminar:");
-            if (codbuscado != null) {
-                if (Lista.BuscarEsp(codbuscado) == -1) {
-                    Mensajes.Mostrar("El código " + codbuscado + " no existe.");
+            int seleccion = SeleccionRegistro.filaSeleccionada(vista.tblDatos);
+            String idBuscado = seleccion >= 0
+                    ? (String) vista.tblDatos.getModel().getValueAt(seleccion, 0)
+                    : Mensajes.Leer("Ingrese el ID de la especialidad (por ejemplo, ESP-1) a eliminar:");
+            if (idBuscado != null) {
+                int fila = Lista.BuscarEsp(idBuscado);
+                if (fila == -1) {
+                    Mensajes.Mostrar("El ID " + idBuscado + " no existe.");
                 } else {
-                    int resp = Mensajes.Preguntar("Confirmar!!", "¿Desea eliminar la especialidad " + codbuscado + "?");
+                    Especialidad elegida = Lista.RecuperarEsp(fila);
+                    int resp = Mensajes.Preguntar("Confirmar eliminación", "¿Desea eliminar la especialidad "
+                            + elegida.getNom() + " (" + elegida.getCodigoId() + ")?");
                     if (resp == 0) {
-                        Lista.EliminarEsp(codbuscado);
-                        AlmacenarEspecialidades.Guardar(Lista);
-                        Mensajes.Mostrar("Especialidad eliminada.");
+                        Lista.EliminarEsp(idBuscado);
+                        if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Especialidad eliminada.");
                         ActualizarVista();
                     }
                 }

@@ -15,6 +15,15 @@ public class frmEspecialidad extends javax.swing.JInternalFrame {
      */
     public frmEspecialidad() {
         initComponents();
+        configurarDistribucion();
+        setContentPane(TemaClinica.pagina("Especialidades", getContentPane()));
+    }
+
+    private void configurarDistribucion() {
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("DATOS DE LA ESPECIALIDAD"));
+        Distribucion.prepararGrupo(jPanel1, 3, 48, txtNombre, txtConsultorio, txtCosto);
+        Distribucion.formulario(this, jPanel1, Distribucion.grupo("ACCIONES", 4, 34,
+                btnRegistrar, btnConsultar, btnActualizar, btnEliminar), jScrollPane1);
     }
 
     /**
@@ -27,7 +36,6 @@ public class frmEspecialidad extends javax.swing.JInternalFrame {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        txtCodigo = new javax.swing.JTextField();
         txtNombre = new javax.swing.JTextField();
         txtConsultorio = new javax.swing.JTextField();
         txtCosto = new javax.swing.JTextField();
@@ -44,48 +52,40 @@ public class frmEspecialidad extends javax.swing.JInternalFrame {
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder("DATOS DE LA ESPECIALIDAD")));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        txtCodigo.setBorder(javax.swing.BorderFactory.createTitledBorder("CÓDIGO"));
-        txtCodigo.addActionListener(this::txtCodigoActionPerformed);
-        jPanel1.add(txtCodigo, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 24, 230, 50));
 
-        txtNombre.setBorder(javax.swing.BorderFactory.createTitledBorder("NOMBRE"));
-        jPanel1.add(txtNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 230, 50));
+        txtNombre.setBorder(javax.swing.BorderFactory.createTitledBorder("ESPECIALIDADES"));
+        jPanel1.add(txtNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 25, 230, 50));
 
         txtConsultorio.setBorder(javax.swing.BorderFactory.createTitledBorder("CONSULTORIO"));
-        jPanel1.add(txtConsultorio, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 160, 230, 50));
+        jPanel1.add(txtConsultorio, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 95, 165, 50));
 
         txtCosto.setBorder(javax.swing.BorderFactory.createTitledBorder("COSTO"));
         txtCosto.addActionListener(this::txtCostoActionPerformed);
-        jPanel1.add(txtCosto, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, 230, 50));
+        jPanel1.add(txtCosto, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 165, 230, 50));
 
         btnRegistrar.setText("REGISTRAR");
-        jPanel1.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 100, 40));
+        jPanel1.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 235, 100, 40));
 
         btnConsultar.setText("CONSULTAR");
-        jPanel1.add(btnConsultar, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 300, 110, 40));
+        jPanel1.add(btnConsultar, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 235, 110, 40));
 
         btnActualizar.setText("ACTUALIZAR");
-        jPanel1.add(btnActualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 350, 100, 40));
+        jPanel1.add(btnActualizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 285, 100, 40));
 
         btnEliminar.setText("ELIMINAR");
-        jPanel1.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 350, 110, 40));
+        jPanel1.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 285, 110, 40));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 260, 410));
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 260, 345));
 
         tblDatos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ID", "Especialidad", "Consultorio", "Costo (S/)"
             }
         ));
         jScrollPane1.setViewportView(tblDatos);
 
-        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 20, 520, 400));
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 10, 520, 345));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -94,9 +94,6 @@ public class frmEspecialidad extends javax.swing.JInternalFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtCostoActionPerformed
 
-    private void txtCodigoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCodigoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtCodigoActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -107,7 +104,6 @@ public class frmEspecialidad extends javax.swing.JInternalFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     public javax.swing.JTable tblDatos;
-    public javax.swing.JTextField txtCodigo;
     public javax.swing.JTextField txtConsultorio;
     public javax.swing.JTextField txtCosto;
     public javax.swing.JTextField txtNombre;

@@ -1,37 +1,37 @@
 package Persistencia;
 
+import Estructura.ArbolPaciente;
 import Estructura.ListaHistorias;
-import Procesos.Mensajes;
-import java.io.*;
+import Estructura.NodoHistoria;
+import Estructura.NodoPaciente;
+import Modelo.HistoriaClinica;
+import Modelo.Paciente;
+import Procesos.SeleccionRegistro;
 
 public class AlmacenarHistorias {
 
     public static String archivo = "DatosHistorias.bin";
 
-    public static void Guardar(ListaHistorias lista) {
-        try {
-            FileOutputStream fos = new FileOutputStream(archivo);
-            ObjectOutputStream oos = new ObjectOutputStream(fos);
-            oos.writeObject(lista);
-            oos.close();
-        } catch (Exception ex) {
-            Mensajes.Mostrar("ERROR: No se pueden guardar las historias clínicas... " + ex);
-        }
+    public static boolean Guardar(ListaHistorias lista) {
+        return ArchivoRegistro.guardar(archivo, lista);
     }
 
     public static ListaHistorias Recuperar() {
-        ListaHistorias lista = new ListaHistorias();
-        File f = new File(archivo);
-        if (f.exists()) {
-            try {
-                FileInputStream fis = new FileInputStream(archivo);
-                ObjectInputStream ois = new ObjectInputStream(fis);
-                lista = (ListaHistorias) ois.readObject();
-                ois.close();
-            } catch (Exception ex) {
-                Mensajes.Mostrar("ERROR: No se pueden recuperar las historias clínicas... " + ex);
+        ListaHistorias lista = ArchivoRegistro.recuperar(archivo, ListaHistorias.class, ListaHistorias::new);
+        ArbolPaciente pacientes = null;
+        for (NodoHistoria nodo = lista.getIni(); nodo != null; nodo = nodo.getSig()) {
+            HistoriaClinica hc = nodo.getDato();
+            if (!hc.tieneNombreAnterior()) continue;
+            if (pacientes == null) pacientes = AlmacenarPacientes.RecuperarDeArchivo();
+            NodoPaciente encontrado = pacientes.BuscarPorDni(pacientes.getRaiz(), hc.getDniPaciente());
+            if (encontrado != null) {
+                Paciente p = encontrado.getElemento();
+                if (SeleccionRegistro.normalizar(hc.getNombrePaciente()).equals(
+                        SeleccionRegistro.normalizar(p.NombreCompleto()))) {
+                    hc.setDatosPaciente(p.getApellidos(), p.getNombres());
+                }
             }
         }
         return lista;
     }
-}//fin de la clase
+}

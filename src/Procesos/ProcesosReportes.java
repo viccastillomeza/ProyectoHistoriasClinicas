@@ -5,11 +5,10 @@ import Modelo.HistoriaClinica;
 import Modelo.Paciente;
 import Persistencia.AlmacenarDoctores;
 import Persistencia.AlmacenarEspecialidades;
+import Vista.DetalleAtencion;
 import Vista.frmReportes;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.PriorityQueue;
-import java.util.Stack;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -24,7 +23,7 @@ public class ProcesosReportes {
             f.cbxDoctor.addItem("SIN DOCTORES REGISTRADOS");
         } else {
             for (int i = 0; i < listaDoc.CantidadDoc(); i++) {
-                f.cbxDoctor.addItem(listaDoc.RecuperarDoc(i).getNombres());
+                f.cbxDoctor.addItem(listaDoc.RecuperarDoc(i).getNombreCompleto());
             }
         }
 
@@ -32,8 +31,7 @@ public class ProcesosReportes {
         f.cbxEspecialidad.removeAllItems();
         f.cbxEspecialidad.addItem("TODAS"); // Opción para ver todas las especialidades
         ListaEspecialidades listaEsp = AlmacenarEspecialidades.Recuperar();
-        listaEsp.ActualizarCantidadEsp();
-        for (int i = 0; i < ListaEspecialidades.cantEsp; i++) {
+        for (int i = 0; i < listaEsp.cantidad(); i++) {
             f.cbxEspecialidad.addItem(listaEsp.RecuperarEsp(i).getNom());
         }
 
@@ -50,30 +48,29 @@ public class ProcesosReportes {
         return LocalDate.parse(textoFecha.trim(), fmt);
     }
 
-    // Muestra el contenido de la Pila en orden LIFO (de la cima hacia la base) y su resumen
-    public static void MostrarPila(JTable tabla, PilaAtenciones pilaAt, frmReportes f) {
-        String titulos[] = {
-            "Nro", "N° Historia", "DNI", "Paciente",
-            "Especialidad", "Doctor", "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"
-        };
-        DefaultTableModel mt = new DefaultTableModel(null, titulos);
-        tabla.setModel(mt);
+    private static void mostrarAtenciones(JTable tabla, java.util.Collection<HistoriaClinica> atenciones) {
+        String[] columnas = {"Nro", "ID de atención", "DNI", "Paciente", "Especialidad", "Doctor",
+                "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"};
+        java.util.List<HistoriaClinica> filas = new java.util.ArrayList<>(atenciones);
+        filas.sort((a, b) -> SeleccionRegistro.compararId(a.getNumHistoria(), b.getNumHistoria()));
+        DefaultTableModel modelo = new DefaultTableModel(null, columnas);
+        for (int i = 0; i < filas.size(); i++) modelo.addRow(filas.get(i).Registro(i + 1));
+        tabla.setModel(modelo);
+        tabla.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        int[] anchos = {45, 145, 90, 170, 145, 170, 100, 160, 220, 220};
+        for (int i = 0; i < anchos.length; i++) tabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+    }
 
-        Stack<HistoriaClinica> st = pilaAt.getPila();
-        int cont = 0;
-        // Recorremos desde el último índice hasta 0 para visualizar el orden LIFO (cima arriba)
-        for (int i = st.size() - 1; i >= 0; i--) {
-            cont++;
-            mt.addRow(st.get(i).Registro(cont));
-        }
+    public static void MostrarPila(JTable tabla, PilaAtenciones pilaAt, DetalleAtencion panel) {
+        mostrarAtenciones(tabla, pilaAt.getPila());
 
         // Resumen estadístico en el JTextArea
         if (pilaAt.EstaVacia()) {
-            f.txaResumenPila.setText("No existen atenciones en la pila para el médico y fecha indicados.");
+            panel.mostrarResumen("No existen atenciones en la pila para el médico y fecha indicados.");
         } else {
             HistoriaClinica primera = pilaAt.VerPrimera();
             HistoriaClinica ultima = pilaAt.VerUltima();
-            f.txaResumenPila.setText(
+            panel.mostrarResumen(
                 "Total de atenciones del médico en el día : " + pilaAt.Cantidad() + "\n" +
                 "Primera atención del día (Base)          : " + primera.getNumHistoria() + " - " + primera.getNombrePaciente() + "\n" +
                 "Última atención registrada (Cima / Peek) : " + ultima.getNumHistoria() + " - " + ultima.getNombrePaciente()
@@ -82,34 +79,20 @@ public class ProcesosReportes {
     }
 
     // Muestra la Cola de Prioridad respetando el orden del Comparador y genera su resumen
-    public static void MostrarCola(JTable tabla, ColaAtenciones colaAt, frmReportes f) {
-        String titulos[] = {
-            "Nro", "N° Historia", "DNI", "Paciente",
-            "Especialidad", "Doctor", "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"
-        };
-        DefaultTableModel mt = new DefaultTableModel(null, titulos);
-        tabla.setModel(mt);
-
-        // Creamos una copia temporal para extraer con poll() en orden estricto de prioridad sin vaciar la original
-        PriorityQueue<HistoriaClinica> copia = new PriorityQueue<>(new ComparadorAtenciones());
-        copia.addAll(colaAt.getCola());
-
-        int cont = 0, cEmerg = 0, cUrg = 0, cExt = 0;
-        while (!copia.isEmpty()) {
-            HistoriaClinica hc = copia.poll();
-            cont++;
-            mt.addRow(hc.Registro(cont));
-
+    public static void MostrarCola(JTable tabla, ColaAtenciones colaAt, DetalleAtencion panel) {
+        mostrarAtenciones(tabla, colaAt.getCola());
+        int cEmerg = 0, cUrg = 0, cExt = 0;
+        for (HistoriaClinica hc : colaAt.getCola()) {
             if (hc.getPrioridad().startsWith("1")) cEmerg++;
             else if (hc.getPrioridad().startsWith("2")) cUrg++;
             else cExt++;
         }
 
         if (colaAt.EstaVacia()) {
-            f.txaResumenCola.setText("No existen atenciones en la cola para el rango de fechas y especialidad seleccionados.");
+            panel.mostrarResumen("No existen atenciones en la cola para el rango de fechas y especialidad seleccionados.");
         } else {
             HistoriaClinica frente = colaAt.VerFrente();
-            f.txaResumenCola.setText(
+            panel.mostrarResumen(
                 "Total de atenciones en el rango          : " + colaAt.Cantidad() + "\n" +
                 "   - Emergencias (Prioridad 1)           : " + cEmerg + "\n" +
                 "   - Urgencias (Prioridad 2)             : " + cUrg + "\n" +
@@ -141,7 +124,7 @@ public class ProcesosReportes {
                 nro++;
                 HistoriaClinica hc = aux.getDato();
                 sb.append("ATENCIÓN #").append(nro)
-                        .append("  |  N° Historia: ").append(hc.getNumHistoria())
+                        .append("  |  ID de atención: ").append(hc.getNumHistoria())
                         .append("  |  Fecha: ").append(hc.getFecha()).append("\n");
                 sb.append("  Especialidad : ").append(hc.getEspecialidad()).append("\n");
                 sb.append("  Médico       : ").append(hc.getDoctor()).append("\n");

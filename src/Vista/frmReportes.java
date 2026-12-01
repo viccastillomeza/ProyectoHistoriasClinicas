@@ -15,6 +15,19 @@ public class frmReportes extends javax.swing.JInternalFrame {
      */
     public frmReportes() {
         initComponents();
+        configurarDistribucion();
+        setContentPane(TemaClinica.pagina("Reportes", getContentPane()));
+    }
+
+    private void configurarDistribucion() {
+        Distribucion.rellenar(jPanel1, Distribucion.fila(4, 48, cbxDoctor, txtFechaDia,
+                btnConsultarMedico, btnDesapilar), Distribucion.resultados(jScrollPane1, jScrollPane2));
+        javax.swing.JPanel filtros = Distribucion.panel();
+        filtros.add(Distribucion.fila(3, 48, cbxEspecialidad, txtFechaInicio, txtFechaFin), java.awt.BorderLayout.NORTH);
+        filtros.add(Distribucion.fila(2, 34, btnConsultarRango, btnDesencolar), java.awt.BorderLayout.SOUTH);
+        Distribucion.rellenar(jPanel2, filtros, Distribucion.resultados(jScrollPane4, jScrollPane3));
+        Distribucion.rellenar(jPanel3, Distribucion.fila(3, 48, txtDniPdf, btnBuscarPdf, btnGenerarPdf), jScrollPane5);
+        Distribucion.rellenar(getContentPane(), null, tbpReportes);
     }
 
     /**

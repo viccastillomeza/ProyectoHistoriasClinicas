@@ -79,7 +79,7 @@ public class GeneradorPDF {
                 // Cabecera de cada atención
                 paginaActual.append("0.94 0.96 0.98 rg 50 ").append(y - 5).append(" 495 18 re f\n");
                 paginaActual.append("0 0 0 rg\n");
-                escribirTexto("F2", 10, 58, y, "ATENCIÓN #" + nro + "  |  N° Historia: " + hc.getNumHistoria()
+                escribirTexto("F2", 10, 58, y, "ATENCIÓN #" + nro + "  |  ID de atención: " + hc.getNumHistoria()
                         + "  |  Fecha: " + hc.getFecha());
                 y -= 20;
 
