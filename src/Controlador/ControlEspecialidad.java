@@ -42,13 +42,30 @@ public class ControlEspecialidad implements ActionListener {
         pos = -1;
     }
 
+    private void validarNombreDuplicado(int omitir) {
+        String claveNueva = Especialidad.claveNombre(vista.txtNombre.getText());
+        validacion.conflicto(vista.txtNombre, null);
+        for (int i = 0; i < Lista.cantidad(); i++) {
+            if (i != omitir && claveNueva.equals(Especialidad.claveNombre(Lista.RecuperarEsp(i).getNom()))) {
+                validacion.conflicto(vista.txtNombre, "Ya existe una especialidad con ese nombre ("
+                        + Lista.RecuperarEsp(i).getCodigoId() + ").");
+                break;
+            }
+        }
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == vista.btnRegistrar) {
-            if (!validacion.comprobar()) return;
+            validarNombreDuplicado(-1);
+            if (!validacion.comprobar()) {
+                return;
+            }
             Especialidad esp = ProcesosEspecialidades.LeerEspecialidad(vista);
             Lista.AgregarEsp(esp);
-            if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Especialidad médica registrada.\nID: " + esp.getCodigoId());
+            if (AlmacenarEspecialidades.Guardar(Lista)) {
+                Mensajes.Mostrar("Especialidad médica registrada.\nID: " + esp.getCodigoId());
+            }
             ActualizarVista();
         }
 
@@ -67,14 +84,19 @@ public class ControlEspecialidad implements ActionListener {
 
         if (e.getSource() == vista.btnActualizar) {
             if (pos != -1) {
-                if (!validacion.comprobar()) return;
-                Especialidad nuevaEsp = ProcesosEspecialidades.LeerEspecialidad(vista);
-                Lista.ActualizarEsp(pos, nuevaEsp);
-                if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Datos de la especialidad actualizados.");
-                ActualizarVista();
-            } else {
-                Mensajes.Mostrar("Primero consulte una especialidad para actualizarla.");
+                validarNombreDuplicado(pos);
+                if (!validacion.comprobar()) {
+                    return;
+                }
             }
+            Especialidad nuevaEsp = ProcesosEspecialidades.LeerEspecialidad(vista);
+            Lista.ActualizarEsp(pos, nuevaEsp);
+            if (AlmacenarEspecialidades.Guardar(Lista)) {
+                Mensajes.Mostrar("Datos de la especialidad actualizados.");
+            }
+            ActualizarVista();
+        } else {
+            Mensajes.Mostrar("Primero consulte una especialidad para actualizarla.");
         }
 
         if (e.getSource() == vista.btnEliminar) {
@@ -92,7 +114,9 @@ public class ControlEspecialidad implements ActionListener {
                             + elegida.getNom() + " (" + elegida.getCodigoId() + ")?");
                     if (resp == 0) {
                         Lista.EliminarEsp(idBuscado);
-                        if (AlmacenarEspecialidades.Guardar(Lista)) Mensajes.Mostrar("Especialidad eliminada.");
+                        if (AlmacenarEspecialidades.Guardar(Lista)) {
+                            Mensajes.Mostrar("Especialidad eliminada.");
+                        }
                         ActualizarVista();
                     }
                 }

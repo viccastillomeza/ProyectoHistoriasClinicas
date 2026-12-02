@@ -6,6 +6,7 @@ import Estructura.NodoHistoria;
 import Estructura.NodoPaciente;
 import Modelo.HistoriaClinica;
 import Modelo.Paciente;
+import Ordenamientos.OrdenarHistorias;
 import Persistencia.AlmacenarHistorias;
 import Persistencia.AlmacenarPacientes;
 import Procesos.Mensajes;
@@ -25,6 +26,9 @@ public class ControlHistoria {
 
     public ControlHistoria(frmHistoriaClinica vista) {
         this.vista = vista;
+        vista.btnOrdenar.setText("ORDENAR A-Z");
+        vista.btnCargarSeleccion.setText("CARGAR PARA EDITAR");
+
         validacion = new ValidacionFormulario(vista);
         validacion.requerido(vista.txtDniPaciente, "DNI");
         validacion.agregar(vista.txtFecha, "Fecha", "Ingresa una fecha válida en formato dd/MM/aaaa.",
@@ -33,7 +37,6 @@ public class ControlHistoria {
         validacion.requerido(vista.txtNombresPaciente, "Nombres");
         validacion.agregar(vista.cbxEspecialidad, "Especialidad", "Selecciona una especialidad del catálogo.",
                 () -> vista.cbxEspecialidad.getSelectedItem() != null);
-
         validacion.agregar(vista.cbxDoctor, "Doctor", "Selecciona un doctor de la especialidad. Si la lista está vacía, registra uno en Doctores.",
                 () -> vista.cbxDoctor.getSelectedIndex() >= 0);
 
@@ -46,14 +49,14 @@ public class ControlHistoria {
         vista.btnCargarSeleccion.addActionListener(e -> cargar());
         vista.btnEliminar.addActionListener(e -> eliminar());
         vista.btnMostrarTodos.addActionListener(e -> recargar());
-        vista.btnOrdenar.addActionListener(e -> SeleccionRegistro.ordenarPorId(vista.tblDatos));
+        vista.btnOrdenar.addActionListener(e -> ordenarPorPaciente());
         ProcesosHistorias.CargarCombos(vista);
         recargar();
     }
 
     private void recargar() {
         lista = AlmacenarHistorias.Recuperar();
-        ProcesosHistorias.MostrarDatos(vista.tblDatos, lista);
+        ProcesosHistorias.MostrarDatos(vista.tblDatos, lista, true);
         limpiarEdicion();
     }
 
@@ -63,6 +66,22 @@ public class ControlHistoria {
         ProcesosHistorias.LimpiarEntradas(vista);
         vista.btnRegistrar.setEnabled(true);
         vista.btnActualizar.setEnabled(false);
+    }
+
+    private void ordenarPorPaciente() {
+        if (lista.Cantidad() == 0) {
+            Mensajes.Mostrar("No hay atenciones registradas para ordenar.");
+            return;
+        }
+        OrdenarHistorias.OrdenarPorNombrePaciente(lista);
+        boolean guardado = AlmacenarHistorias.Guardar(lista);
+        if (!guardado) {
+            recargar();
+            return;
+        }
+        limpiarEdicion();
+        ProcesosHistorias.MostrarDatos(vista.tblDatos, lista, false);
+        validacion.mostrarNota("Atenciones ordenadas alfabéticamente por paciente (Ordenamiento por Selección).");
     }
 
     private void validarDni() {
@@ -115,7 +134,7 @@ public class ControlHistoria {
             return;
         }
         limpiarEdicion();
-        ProcesosHistorias.MostrarDatos(vista.tblDatos, filtrada);
+        ProcesosHistorias.MostrarDatos(vista.tblDatos, filtrada, true);
     }
 
     private HistoriaClinica seleccionada() {

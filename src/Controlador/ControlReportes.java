@@ -139,7 +139,8 @@ public class ControlReportes implements ActionListener {
                 while (aux != null) {
                     HistoriaClinica hc = aux.getDato();
                     boolean coincideEsp = espSel.equalsIgnoreCase("TODAS")
-                            || hc.getEspecialidad().equalsIgnoreCase(espSel);
+                            || Modelo.Especialidad.claveNombre(hc.getEspecialidad())
+                                    .equals(Modelo.Especialidad.claveNombre(espSel));
 
                     if (coincideEsp) {
                         try {

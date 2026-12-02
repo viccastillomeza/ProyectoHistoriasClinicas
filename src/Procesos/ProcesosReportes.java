@@ -9,10 +9,18 @@ import Vista.DetalleAtencion;
 import Vista.frmReportes;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Stack;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 public class ProcesosReportes {
+
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("d/M/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
 
     // Carga los médicos y especialidades registrados en los combos de ambas pestañas
     public static void CargarCombos(frmReportes f) {
@@ -29,7 +37,7 @@ public class ProcesosReportes {
 
         // 2. Combo de Especialidades (para RF-09)
         f.cbxEspecialidad.removeAllItems();
-        f.cbxEspecialidad.addItem("TODAS"); // Opción para ver todas las especialidades
+        f.cbxEspecialidad.addItem("TODAS");
         ListaEspecialidades listaEsp = AlmacenarEspecialidades.Recuperar();
         for (int i = 0; i < listaEsp.cantidad(); i++) {
             f.cbxEspecialidad.addItem(listaEsp.RecuperarEsp(i).getNom());
@@ -42,29 +50,38 @@ public class ProcesosReportes {
         f.txtFechaFin.setText(hoy);
     }
 
-    // Convierte un texto dd/MM/yyyy (o d/M/yyyy) a LocalDate para comparar rangos de fechas
+    // Convierte un texto dd/MM/yyyy (o d/M/yyyy) a LocalDate en modo estricto
     public static LocalDate ConvertirFecha(String textoFecha) {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("d/M/yyyy");
-        return LocalDate.parse(textoFecha.trim(), fmt);
+        return LocalDate.parse(textoFecha.trim(), FORMATO_FECHA);
     }
 
-    private static void mostrarAtenciones(JTable tabla, java.util.Collection<HistoriaClinica> atenciones) {
+    // Muestra las atenciones respetando estrictamente el orden de la lista recibida (LIFO o Prioridad)
+    private static void mostrarAtenciones(JTable tabla, List<HistoriaClinica> filas) {
         String[] columnas = {"Nro", "ID de atención", "DNI", "Paciente", "Especialidad", "Doctor",
                 "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"};
-        java.util.List<HistoriaClinica> filas = new java.util.ArrayList<>(atenciones);
-        filas.sort((a, b) -> SeleccionRegistro.compararId(a.getNumHistoria(), b.getNumHistoria()));
         DefaultTableModel modelo = new DefaultTableModel(null, columnas);
-        for (int i = 0; i < filas.size(); i++) modelo.addRow(filas.get(i).Registro(i + 1));
+        for (int i = 0; i < filas.size(); i++) {
+            modelo.addRow(filas.get(i).Registro(i + 1));
+        }
+        tabla.clearSelection();
+        tabla.setRowSorter(null);
         tabla.setModel(modelo);
         tabla.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         int[] anchos = {45, 145, 90, 170, 145, 170, 100, 160, 220, 220};
-        for (int i = 0; i < anchos.length; i++) tabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        for (int i = 0; i < anchos.length; i++) {
+            tabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        }
     }
 
+    // Muestra el contenido de la Pila en orden LIFO (cima arriba, base abajo)
     public static void MostrarPila(JTable tabla, PilaAtenciones pilaAt, DetalleAtencion panel) {
-        mostrarAtenciones(tabla, pilaAt.getPila());
+        Stack<HistoriaClinica> st = pilaAt.getPila();
+        List<HistoriaClinica> ordenLifo = new ArrayList<>();
+        for (int i = st.size() - 1; i >= 0; i--) {
+            ordenLifo.add(st.get(i));
+        }
+        mostrarAtenciones(tabla, ordenLifo);
 
-        // Resumen estadístico en el JTextArea
         if (pilaAt.EstaVacia()) {
             panel.mostrarResumen("No existen atenciones en la pila para el médico y fecha indicados.");
         } else {
@@ -80,13 +97,19 @@ public class ProcesosReportes {
 
     // Muestra la Cola de Prioridad respetando el orden del Comparador y genera su resumen
     public static void MostrarCola(JTable tabla, ColaAtenciones colaAt, DetalleAtencion panel) {
-        mostrarAtenciones(tabla, colaAt.getCola());
+        PriorityQueue<HistoriaClinica> copia = new PriorityQueue<>(new ComparadorAtenciones());
+        copia.addAll(colaAt.getCola());
+
+        List<HistoriaClinica> ordenPrioridad = new ArrayList<>();
         int cEmerg = 0, cUrg = 0, cExt = 0;
-        for (HistoriaClinica hc : colaAt.getCola()) {
+        while (!copia.isEmpty()) {
+            HistoriaClinica hc = copia.poll();
+            ordenPrioridad.add(hc);
             if (hc.getPrioridad().startsWith("1")) cEmerg++;
             else if (hc.getPrioridad().startsWith("2")) cUrg++;
             else cExt++;
         }
+        mostrarAtenciones(tabla, ordenPrioridad);
 
         if (colaAt.EstaVacia()) {
             panel.mostrarResumen("No existen atenciones en la cola para el rango de fechas y especialidad seleccionados.");
@@ -101,6 +124,7 @@ public class ProcesosReportes {
             );
         }
     }
+
     // Construye y muestra la vista previa de la Historia Clínica antes de exportar a PDF
     public static void MostrarVistaPreviaPDF(Paciente pac, ListaHistorias historial, frmReportes f) {
         StringBuilder sb = new StringBuilder();
@@ -136,6 +160,6 @@ public class ProcesosReportes {
             }
         }
         f.txaVistaPrevia.setText(sb.toString());
-        f.txaVistaPrevia.setCaretPosition(0); // Ubica el scroll al inicio del texto
+        f.txaVistaPrevia.setCaretPosition(0);
     }
 }//fin de la clase

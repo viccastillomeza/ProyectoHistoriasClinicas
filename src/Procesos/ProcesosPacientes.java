@@ -7,7 +7,7 @@ import javax.swing.table.DefaultTableModel;
 
 public class ProcesosPacientes {
 
-    // Activa o desactiva campos y botones según el modo (igual que ProcesosForma01)
+    // Activa o desactiva campos y botones según el modo
     public static void Estado_Botones(boolean Estado, frmPaciente f) {
         f.txtDni.setEnabled(Estado);
         f.txtApellidos.setEnabled(Estado);
@@ -22,10 +22,10 @@ public class ProcesosPacientes {
         f.btnBuscar.setEnabled(!Estado);
         f.btnActualizar.setEnabled(false);
         f.btnEliminar.setEnabled(!Estado);
-        f.Scroll.setEnabled(!Estado);
+        f.tblDatos.setEnabled(!Estado);
     }
 
-    // Modo especial cuando se encuentra un paciente con BUSCAR para poder actualizarlo
+    // Modo cuando se selecciona o busca un paciente para actualizarlo o eliminarlo
     public static void Estado_Actualizar(frmPaciente f) {
         f.txtDni.setEnabled(true);
         f.txtApellidos.setEnabled(true);
@@ -40,7 +40,7 @@ public class ProcesosPacientes {
         f.btnBuscar.setEnabled(true);
         f.btnActualizar.setEnabled(true);
         f.btnEliminar.setEnabled(true);
-        f.Scroll.setEnabled(false);
+        f.tblDatos.setEnabled(true);
     }
 
     public static void LimpiarEntradas(frmPaciente f) {

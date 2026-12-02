@@ -1,12 +1,15 @@
 package Procesos;
 
 import Estructura.*;
+import Modelo.Doctor;
+import Modelo.Especialidad;
 import Modelo.HistoriaClinica;
 import Persistencia.AlmacenarDoctores;
 import Persistencia.AlmacenarEspecialidades;
 import Vista.frmHistoriaClinica;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import javax.swing.JComboBox;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -14,7 +17,6 @@ public class ProcesosHistorias {
 
     // Carga las Especialidades y Doctores registrados en sus respectivos archivos .bin
     public static void CargarCombos(frmHistoriaClinica f) {
-        // 1. Cargar Especialidades (desde el Arreglo de Objetos)
         f.cbxEspecialidad.removeAllItems();
         ListaEspecialidades listaEsp = AlmacenarEspecialidades.Recuperar();
         for (int i = 0; i < listaEsp.cantidad(); i++) {
@@ -30,9 +32,10 @@ public class ProcesosHistorias {
         String especialidad = (String) f.cbxEspecialidad.getSelectedItem();
         f.cbxDoctor.removeAllItems();
         if (especialidad != null) {
+            String claveEsp = Especialidad.claveNombre(especialidad);
             for (int i = 0; i < doctores.CantidadDoc(); i++) {
-                Modelo.Doctor doctor = doctores.RecuperarDoc(i);
-                if (especialidad.equalsIgnoreCase(doctor.getEspecialidad())) {
+                Doctor doctor = doctores.RecuperarDoc(i);
+                if (claveEsp.equals(Especialidad.claveNombre(doctor.getEspecialidad()))) {
                     f.cbxDoctor.addItem(doctor.getNombreCompleto());
                 }
             }
@@ -57,8 +60,13 @@ public class ProcesosHistorias {
         return LocalDate.now().format(FECHA);
     }
 
-    // Muestra todos los nodos de una ListaHistorias en el JTable
+    // Muestra todos los nodos ordenados por ID (comportamiento por defecto)
     public static void MostrarDatos(JTable tabla, ListaHistorias lista) {
+        MostrarDatos(tabla, lista, true);
+    }
+
+    // Permite elegir entre ordenar por ID o respetar el orden actual de la Lista Enlazada
+    public static void MostrarDatos(JTable tabla, ListaHistorias lista, boolean ordenarPorId) {
         String titulos[] = {
             "ID", "DNI", "Apellidos", "Nombres",
             "Especialidad", "Doctor", "Fecha", "Prioridad", "Diagnóstico", "Tratamiento"
@@ -69,8 +77,13 @@ public class ProcesosHistorias {
             mt.addRow(aux.getDato().filaAtencion());
             aux = aux.getSig();
         }
-        SeleccionRegistro.mostrarPorId(tabla, mt);
-        // El identificador completo debe leerse incluso al reducir el ancho de otras columnas.
+        if (ordenarPorId) {
+            SeleccionRegistro.mostrarPorId(tabla, mt);
+        } else {
+            tabla.clearSelection();
+            tabla.setRowSorter(null);
+            tabla.setModel(mt);
+        }
         int anchoId = tabla.getFontMetrics(tabla.getFont()).stringWidth("HC-000000000000") + 22;
         tabla.getColumnModel().getColumn(0).setMinWidth(anchoId);
     }
@@ -97,7 +110,7 @@ public class ProcesosHistorias {
         if (f.cbxEspecialidad.getItemCount() > 0) f.cbxEspecialidad.setSelectedIndex(0);
         if (f.cbxDoctor.getItemCount() > 0) f.cbxDoctor.setSelectedIndex(0);
         f.txtFecha.setText(FechaActual());
-        f.cbxPrioridad.setSelectedIndex(2); // Por defecto: 3 - CONSULTA EXTERNA
+        f.cbxPrioridad.setSelectedIndex(2);
         f.txtDiagnostico.setText("");
         f.txtTratamiento.setText("");
         f.txtDniPaciente.requestFocusInWindow();
@@ -108,13 +121,25 @@ public class ProcesosHistorias {
         f.txtDniPaciente.setText(hc.getDniPaciente());
         f.txtApellidosPaciente.setText(hc.getApellidosPaciente());
         f.txtNombresPaciente.setText(hc.getNombresPaciente());
-        f.cbxEspecialidad.setSelectedIndex(-1);
-        f.cbxEspecialidad.setSelectedItem(hc.getEspecialidad());
-        f.cbxDoctor.setSelectedIndex(-1);
-        f.cbxDoctor.setSelectedItem(hc.getDoctor());
+        seleccionarPorClave(f.cbxEspecialidad, hc.getEspecialidad(), true);
+        seleccionarPorClave(f.cbxDoctor, hc.getDoctor(), false);
         f.txtFecha.setText(hc.getFecha());
         f.cbxPrioridad.setSelectedItem(hc.getPrioridad());
         f.txtDiagnostico.setText(hc.getDiagnostico());
         f.txtTratamiento.setText(hc.getTratamiento());
+    }
+
+    private static void seleccionarPorClave(JComboBox<String> combo, String valor, boolean sinTildes) {
+        combo.setSelectedIndex(-1);
+        if (valor == null || valor.isBlank()) return;
+        String buscado = sinTildes ? Especialidad.claveNombre(valor) : SeleccionRegistro.normalizar(valor);
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            String item = combo.getItemAt(i);
+            String actual = sinTildes ? Especialidad.claveNombre(item) : SeleccionRegistro.normalizar(item);
+            if (buscado.equals(actual)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
     }
 }//fin de la clase
