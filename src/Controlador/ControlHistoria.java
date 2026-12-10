@@ -46,9 +46,9 @@ public class ControlHistoria {
         vista.btnActualizar.addActionListener(e -> guardar());
         vista.btnBuscarDni.addActionListener(e -> buscar(true));
         vista.btnBuscarNombre.addActionListener(e -> buscar(false));
+        vista.btnMostrarTodos.addActionListener(e -> recargar());
         vista.btnCargarSeleccion.addActionListener(e -> cargar());
         vista.btnEliminar.addActionListener(e -> eliminar());
-        vista.btnMostrarTodos.addActionListener(e -> recargar());
         vista.btnOrdenar.addActionListener(e -> ordenarPorPaciente());
         ProcesosHistorias.CargarCombos(vista);
         recargar();
@@ -127,7 +127,11 @@ public class ControlHistoria {
 
     private void buscar(boolean porDni) {
         String texto = Mensajes.Leer(porDni ? "Ingrese el DNI del paciente:" : "Ingrese apellidos o nombres del paciente:");
-        if (texto == null || texto.isBlank()) return;
+        if (texto == null) return;
+        if (texto.isBlank()) {
+            recargar();
+            return;
+        }
         ListaHistorias filtrada = porDni ? lista.BuscarPorDni(texto.trim()) : lista.BuscarPorNombres(texto.trim());
         if (filtrada.Cantidad() == 0) {
             Mensajes.Mostrar("No se encontraron atenciones con ese dato.");
@@ -158,8 +162,8 @@ public class ControlHistoria {
         vista.btnActualizar.setEnabled(true);
         String nota = "Editando " + hc.getNumHistoria() + ". ";
         validacion.mostrarNota(nota + (hc.tieneNombreAnterior()
-                ? "Separa los apellidos y los nombres del registro anterior."
-                : "Para registrar otra atención, pulsa Mostrar todos."));
+                ? "Separa los apellidos y los nombres del registro anterior. " : "")
+                + "Para cancelar y ver todas las atenciones, deja vacía una búsqueda.");
     }
 
     private String descripcion(HistoriaClinica hc) {

@@ -73,14 +73,15 @@ public class ProcesosReportes {
         }
     }
 
-    // Muestra el contenido de la Pila en orden LIFO (cima arriba, base abajo)
+    // Ordena solo la vista por ID; la pila conserva su orden para POP y Peek.
     public static void MostrarPila(JTable tabla, PilaAtenciones pilaAt, DetalleAtencion panel) {
         Stack<HistoriaClinica> st = pilaAt.getPila();
-        List<HistoriaClinica> ordenLifo = new ArrayList<>();
+        List<HistoriaClinica> ordenPorId = new ArrayList<>();
         for (int i = st.size() - 1; i >= 0; i--) {
-            ordenLifo.add(st.get(i));
+            ordenPorId.add(st.get(i));
         }
-        mostrarAtenciones(tabla, ordenLifo);
+        ordenPorId.sort((a, b) -> SeleccionRegistro.compararId(a.getNumHistoria(), b.getNumHistoria()));
+        mostrarAtenciones(tabla, ordenPorId);
 
         if (pilaAt.EstaVacia()) {
             panel.mostrarResumen("No existen atenciones en la pila para el médico y fecha indicados.");

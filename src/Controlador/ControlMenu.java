@@ -2,12 +2,14 @@ package Controlador;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.function.Supplier;
 import javax.swing.JInternalFrame;
 import Vista.*;
 
 public class ControlMenu implements ActionListener {
 
     frmMenu vista;
+    private final JInternalFrame[] formularios = new JInternalFrame[5];
 
     public ControlMenu(frmMenu vista) {
         this.vista = vista;
@@ -19,11 +21,9 @@ public class ControlMenu implements ActionListener {
         this.vista.itemCerrarSesion.addActionListener(this);
     }//fin constructor
 
-    // Sustituye el formulario y lo extiende por toda el área disponible.
+    // Vuelve a mostrar el mismo formulario para conservar campos y consultas de la sesión.
     private void MostrarFrame(JInternalFrame iframe) {
-        for (JInternalFrame anterior : vista.dspEscritorio.getAllFrames()) anterior.dispose();
         vista.dspEscritorio.removeAll();
-        vista.integrarFormulario(iframe);
         vista.dspEscritorio.add(iframe, java.awt.BorderLayout.CENTER);
         vista.dspEscritorio.setPreferredSize(new java.awt.Dimension(900, iframe instanceof frmHistoriaClinica ? 470 : 380));
         iframe.setVisible(true);
@@ -32,37 +32,55 @@ public class ControlMenu implements ActionListener {
         vista.dspEscritorio.repaint();
     }//fin metodo
 
+    private void abrir(int indice, Supplier<JInternalFrame> crear) {
+        if (formularios[indice] == null) {
+            formularios[indice] = crear.get();
+            vista.integrarFormulario(formularios[indice]);
+        }
+        MostrarFrame(formularios[indice]);
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == vista.itemEspecialidades) {
-            frmEspecialidad fesp = new frmEspecialidad();
-            fesp.setTitle("Acceso y registro de Especialidades Médicas");
-            ControlEspecialidad cesp = new ControlEspecialidad(fesp);
-            MostrarFrame(fesp);
+            abrir(2, () -> {
+                frmEspecialidad fesp = new frmEspecialidad();
+                fesp.setTitle("Acceso y registro de Especialidades Médicas");
+                new ControlEspecialidad(fesp);
+                return fesp;
+            });
         }
         if (e.getSource() == vista.itemDoctores) {
-            frmDoctor fdoc = new frmDoctor();
-            fdoc.setTitle("Acceso y registro de Doctores");
-            ControlDoctor cdoc = new ControlDoctor(fdoc);
-            MostrarFrame(fdoc);
+            abrir(1, () -> {
+                frmDoctor fdoc = new frmDoctor();
+                fdoc.setTitle("Acceso y registro de Doctores");
+                new ControlDoctor(fdoc);
+                return fdoc;
+            });
         }
         if (e.getSource() == vista.itemPacientes) {
-            frmPaciente fpac = new frmPaciente();
-            fpac.setTitle("Registro y Mantenimiento de Pacientes");
-            ControlPaciente cpac = new ControlPaciente(fpac);
-            MostrarFrame(fpac);
+            abrir(0, () -> {
+                frmPaciente fpac = new frmPaciente();
+                fpac.setTitle("Registro y Mantenimiento de Pacientes");
+                new ControlPaciente(fpac);
+                return fpac;
+            });
         }
         if (e.getSource() == vista.itemHistorias) {
-            frmHistoriaClinica fhc = new frmHistoriaClinica();
-            fhc.setTitle("Registro y Mantenimiento de Historias Clínicas");
-            ControlHistoria chc = new ControlHistoria(fhc);
-            MostrarFrame(fhc);
+            abrir(3, () -> {
+                frmHistoriaClinica fhc = new frmHistoriaClinica();
+                fhc.setTitle("Registro y Mantenimiento de Historias Clínicas");
+                new ControlHistoria(fhc);
+                return fhc;
+            });
         }
         if (e.getSource() == vista.itemReportes) {
-            frmReportes frep = new frmReportes();
-            frep.setTitle("Reportes y Consultas (Pilas, Colas y PDF)");
-            ControlReportes crep = new ControlReportes(frep);
-            MostrarFrame(frep);
+            abrir(4, () -> {
+                frmReportes frep = new frmReportes();
+                frep.setTitle("Reportes y Consultas (Pilas, Colas y PDF)");
+                new ControlReportes(frep);
+                return frep;
+            });
         }
         if (e.getSource() == vista.itemCerrarSesion) {
             vista.dispose();

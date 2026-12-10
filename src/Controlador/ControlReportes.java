@@ -17,7 +17,11 @@ import Persistencia.AlmacenarPacientes;
 import Procesos.GeneradorPDF;
 import java.awt.Desktop;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.table.TableModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class ControlReportes implements ActionListener {
@@ -38,6 +42,7 @@ public class ControlReportes implements ActionListener {
 
         // Escuchamos los botones de RF-08 (Pila) y RF-09 (Cola)
         this.vista.btnConsultarMedico.addActionListener(this);
+        this.vista.btnBuscarAtencion.addActionListener(this);
         this.vista.btnDesapilar.addActionListener(this);
         this.vista.btnConsultarRango.addActionListener(this);
         this.vista.btnDesencolar.addActionListener(this);
@@ -52,8 +57,52 @@ public class ControlReportes implements ActionListener {
         ProcesosReportes.MostrarCola(vista.tblCola, colaRango, detalleRango);
     }
 
+    private void buscarAtencionMedico() {
+        String texto = JOptionPane.showInputDialog(vista, "Ingrese Apellido, el ID o DNI del paciente ");
+        if (texto == null || texto.trim().isEmpty()) return;
+        String consulta = Modelo.Especialidad.claveNombre(texto);
+        TableModel modelo = vista.tblPila.getModel();
+        ArbolPaciente pacientes = AlmacenarPacientes.RecuperarDeArchivo();
+        List<Integer> filas = new ArrayList<>();
+        List<String> opciones = new ArrayList<>();
+        for (int fila = 0; fila < modelo.getRowCount(); fila++) {
+            String id = String.valueOf(modelo.getValueAt(fila, 1));
+            String dni = String.valueOf(modelo.getValueAt(fila, 2));
+            String paciente = String.valueOf(modelo.getValueAt(fila, 3));
+            NodoPaciente ficha = pacientes.BuscarPorDni(pacientes.getRaiz(), dni);
+            String idPaciente = ficha == null ? "" : ficha.getElemento().getCodigoId();
+            if (consulta.equals(Modelo.Especialidad.claveNombre(id))
+                    || consulta.equals(Modelo.Especialidad.claveNombre(idPaciente))
+                    || consulta.equals(Modelo.Especialidad.claveNombre(dni))
+                    || (" " + Modelo.Especialidad.claveNombre(paciente)).contains(" " + consulta)) {
+                filas.add(fila);
+                opciones.add(id + (idPaciente.isEmpty() ? "" : "  |  " + idPaciente)
+                        + "  |  DNI " + dni + "  |  " + paciente);
+            }
+        }
+        if (filas.isEmpty()) {
+            Mensajes.Mostrar("No se encontró una atención con ese dato en la consulta actual.");
+            return;
+        }
+        int encontrada = 0;
+        if (filas.size() > 1) {
+            Object elegida = JOptionPane.showInputDialog(vista,
+                    "Hay varias coincidencias. Seleccione la atención:", "Buscar paciente",
+                    JOptionPane.QUESTION_MESSAGE, null, opciones.toArray(), opciones.get(0));
+            if (elegida == null) return;
+            encontrada = opciones.indexOf(elegida);
+        }
+        int visible = vista.tblPila.convertRowIndexToView(filas.get(encontrada));
+        vista.tblPila.setRowSelectionInterval(visible, visible);
+        vista.tblPila.scrollRectToVisible(vista.tblPila.getCellRect(visible, 0, true));
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
+
+        if (e.getSource() == vista.btnBuscarAtencion) {
+            buscarAtencionMedico();
+        }
 
         // ============================================================
         // RF-08: ATENCIONES QUE HIZO UN MÉDICO DURANTE EL DÍA (PILA)

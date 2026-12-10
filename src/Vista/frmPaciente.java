@@ -21,7 +21,7 @@ public class frmPaciente extends javax.swing.JInternalFrame {
 
     private void configurarDistribucion() {
         Distribucion.prepararGrupo(jPanel1, 3, 48, txtDni, txtNombres, txtApellidos, txtEdad, cbxSexo, txtTelefono);
-        Distribucion.prepararGrupo(jPanel2, 3, 34, btnNuevo, btnAgregar, btnCancelar);
+        Distribucion.prepararGrupo(jPanel2, 2, 34, btnAgregar, btnCancelar);
         Distribucion.prepararGrupo(jPanel3, 3, 34, btnBuscar, btnActualizar, btnEliminar);
         javax.swing.JPanel acciones = new javax.swing.JPanel(new java.awt.GridLayout(1, 2, 10, 0));
         acciones.add(jPanel2);
@@ -46,7 +46,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
         txtTelefono = new javax.swing.JTextField();
         cbxSexo = new javax.swing.JComboBox<>();
         jPanel2 = new javax.swing.JPanel();
-        btnNuevo = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
         btnAgregar = new javax.swing.JButton();
         Scroll = new javax.swing.JScrollPane();
@@ -116,8 +115,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
 
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("ACCIONES DE REGISTRO"));
 
-        btnNuevo.setText("NUEVO");
-
         btnCancelar.setText("CANCELAR");
 
         btnAgregar.setText("AGREGAR");
@@ -128,11 +125,9 @@ public class frmPaciente extends javax.swing.JInternalFrame {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(btnNuevo, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -140,7 +135,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnNuevo)
                     .addComponent(btnAgregar)
                     .addComponent(btnCancelar))
                 .addContainerGap(8, Short.MAX_VALUE))
@@ -212,7 +206,6 @@ public class frmPaciente extends javax.swing.JInternalFrame {
     public javax.swing.JButton btnBuscar;
     public javax.swing.JButton btnCancelar;
     public javax.swing.JButton btnEliminar;
-    public javax.swing.JButton btnNuevo;
     public javax.swing.JComboBox<String> cbxSexo;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;

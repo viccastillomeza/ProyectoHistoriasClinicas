@@ -30,6 +30,15 @@ public class ControlEspecialidad implements ActionListener {
         this.vista.btnConsultar.addActionListener(this);
         this.vista.btnActualizar.addActionListener(this);
         this.vista.btnEliminar.addActionListener(this);
+        this.vista.tblDatos.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int fila = SeleccionRegistro.filaSeleccionada(vista.tblDatos);
+                if (fila >= 0) {
+                    String id = String.valueOf(vista.tblDatos.getModel().getValueAt(fila, 0));
+                    cargar(Lista.BuscarEsp(id));
+                }
+            }
+        });
 
         ActualizarVista();
     }
@@ -37,9 +46,32 @@ public class ControlEspecialidad implements ActionListener {
     private void ActualizarVista() {
         validacion.limpiar();
         Lista = AlmacenarEspecialidades.Recuperar();
+        pos = -1;
         ProcesosEspecialidades.MostrarDatos(vista.tblDatos, Lista.getLista(), Lista.cantidad());
         ProcesosEspecialidades.LimpiarEntradas(vista);
-        pos = -1;
+    }
+
+    private void cargar(int indice) {
+        if (indice < 0) {
+            pos = -1;
+            return;
+        }
+        pos = indice;
+        validacion.limpiar();
+        ProcesosEspecialidades.MostrarUnaEspecialidad(Lista.RecuperarEsp(pos), vista);
+    }
+
+    private void mostrar(int indice) {
+        cargar(indice);
+        String id = Lista.RecuperarEsp(indice).getCodigoId();
+        for (int fila = 0; fila < vista.tblDatos.getModel().getRowCount(); fila++) {
+            if (id.equals(vista.tblDatos.getModel().getValueAt(fila, 0))) {
+                int visible = vista.tblDatos.convertRowIndexToView(fila);
+                vista.tblDatos.setRowSelectionInterval(visible, visible);
+                vista.tblDatos.scrollRectToVisible(vista.tblDatos.getCellRect(visible, 0, true));
+                break;
+            }
+        }
     }
 
     private void validarNombreDuplicado(int omitir) {
@@ -72,22 +104,26 @@ public class ControlEspecialidad implements ActionListener {
         if (e.getSource() == vista.btnConsultar) {
             String idBuscado = Mensajes.Leer("Ingrese el ID de la especialidad (por ejemplo, ESP-1) a buscar:");
             if (idBuscado != null) {
-                pos = Lista.BuscarEsp(idBuscado);
-                if (pos == -1) {
+                int encontrada = Lista.BuscarEsp(idBuscado);
+                if (encontrada == -1) {
+                    pos = -1;
+                    vista.tblDatos.clearSelection();
+                    ProcesosEspecialidades.LimpiarEntradas(vista);
                     Mensajes.Mostrar("El ID " + idBuscado + " no existe.");
                 } else {
-                    validacion.limpiar();
-                    ProcesosEspecialidades.MostrarUnaEspecialidad(Lista.RecuperarEsp(pos), vista);
+                    mostrar(encontrada);
                 }
             }
         }
 
         if (e.getSource() == vista.btnActualizar) {
-            if (pos != -1) {
-                validarNombreDuplicado(pos);
-                if (!validacion.comprobar()) {
-                    return;
-                }
+            if (pos == -1) {
+                Mensajes.Mostrar("Primero seleccione una fila o consulte una especialidad para actualizarla.");
+                return;
+            }
+            validarNombreDuplicado(pos);
+            if (!validacion.comprobar()) {
+                return;
             }
             Especialidad nuevaEsp = ProcesosEspecialidades.LeerEspecialidad(vista);
             Lista.ActualizarEsp(pos, nuevaEsp);
@@ -95,16 +131,11 @@ public class ControlEspecialidad implements ActionListener {
                 Mensajes.Mostrar("Datos de la especialidad actualizados.");
             }
             ActualizarVista();
-        } else {
-            Mensajes.Mostrar("Primero consulte una especialidad para actualizarla.");
         }
 
         if (e.getSource() == vista.btnEliminar) {
-            int seleccion = SeleccionRegistro.filaSeleccionada(vista.tblDatos);
-            String idBuscado = seleccion >= 0
-                    ? (String) vista.tblDatos.getModel().getValueAt(seleccion, 0)
-                    : Mensajes.Leer("Ingrese el ID de la especialidad (por ejemplo, ESP-1) a eliminar:");
-            if (idBuscado != null) {
+            String idBuscado = Mensajes.Leer("Ingrese el ID de la especialidad:");
+            if (idBuscado != null && !idBuscado.trim().isEmpty()) {
                 int fila = Lista.BuscarEsp(idBuscado);
                 if (fila == -1) {
                     Mensajes.Mostrar("El ID " + idBuscado + " no existe.");

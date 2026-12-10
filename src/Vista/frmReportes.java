@@ -20,8 +20,9 @@ public class frmReportes extends javax.swing.JInternalFrame {
     }
 
     private void configurarDistribucion() {
-        Distribucion.rellenar(jPanel1, Distribucion.fila(4, 48, cbxDoctor, txtFechaDia,
-                btnConsultarMedico, btnDesapilar), Distribucion.resultados(jScrollPane1, jScrollPane2));
+        Distribucion.rellenar(jPanel1, Distribucion.fila(5, 48, cbxDoctor, txtFechaDia,
+                btnConsultarMedico, btnBuscarAtencion, btnDesapilar),
+                Distribucion.resultados(jScrollPane1, jScrollPane2));
         javax.swing.JPanel filtros = Distribucion.panel();
         filtros.add(Distribucion.fila(3, 48, cbxEspecialidad, txtFechaInicio, txtFechaFin), java.awt.BorderLayout.NORTH);
         filtros.add(Distribucion.fila(2, 34, btnConsultarRango, btnDesencolar), java.awt.BorderLayout.SOUTH);
@@ -45,6 +46,7 @@ public class frmReportes extends javax.swing.JInternalFrame {
         txtFechaDia = new javax.swing.JTextField();
         btnDesapilar = new javax.swing.JButton();
         btnConsultarMedico = new javax.swing.JButton();
+        btnBuscarAtencion = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblPila = new javax.swing.JTable();
         jScrollPane2 = new javax.swing.JScrollPane();
@@ -72,16 +74,19 @@ public class frmReportes extends javax.swing.JInternalFrame {
 
         cbxDoctor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cbxDoctor.setBorder(javax.swing.BorderFactory.createTitledBorder("SELECCIONE MÉDICO"));
-        jPanel1.add(cbxDoctor, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 210, 40));
+        jPanel1.add(cbxDoctor, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 180, 40));
 
         txtFechaDia.setBorder(javax.swing.BorderFactory.createTitledBorder("FECHA DEL DÍA (dd/MM/yyyy)"));
-        jPanel1.add(txtFechaDia, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 20, 260, 40));
+        jPanel1.add(txtFechaDia, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 20, 180, 40));
 
         btnDesapilar.setText("RETIRAR ÚLTIMA ATENCIÓN");
-        jPanel1.add(btnDesapilar, new org.netbeans.lib.awtextra.AbsoluteConstraints(720, 20, 180, 40));
+        jPanel1.add(btnDesapilar, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 20, 170, 40));
 
         btnConsultarMedico.setText("CONSULTAR ATENCIONES");
-        jPanel1.add(btnConsultarMedico, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 20, 180, 40));
+        jPanel1.add(btnConsultarMedico, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 20, 160, 40));
+
+        btnBuscarAtencion.setText("BUSCAR PACIENTE");
+        jPanel1.add(btnBuscarAtencion, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 20, 160, 40));
 
         tblPila.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -229,6 +234,7 @@ public class frmReportes extends javax.swing.JInternalFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JButton btnBuscarPdf;
+    public javax.swing.JButton btnBuscarAtencion;
     public javax.swing.JButton btnConsultarMedico;
     public javax.swing.JButton btnConsultarRango;
     public javax.swing.JButton btnDesapilar;

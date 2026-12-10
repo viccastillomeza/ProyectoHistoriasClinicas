@@ -150,9 +150,9 @@ public class frmHistoriaClinica extends javax.swing.JInternalFrame {
     public javax.swing.JButton btnActualizar;
     public javax.swing.JButton btnBuscarDni;
     public javax.swing.JButton btnBuscarNombre;
+    public javax.swing.JButton btnMostrarTodos;
     public javax.swing.JButton btnCargarSeleccion;
     public javax.swing.JButton btnEliminar;
-    public javax.swing.JButton btnMostrarTodos;
     public javax.swing.JButton btnOrdenar;
     public javax.swing.JButton btnRegistrar;
     public javax.swing.JButton btnValidarDni;

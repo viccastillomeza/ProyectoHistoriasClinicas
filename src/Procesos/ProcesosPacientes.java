@@ -7,22 +7,21 @@ import javax.swing.table.DefaultTableModel;
 
 public class ProcesosPacientes {
 
-    // Activa o desactiva campos y botones según el modo
-    public static void Estado_Botones(boolean Estado, frmPaciente f) {
-        f.txtDni.setEnabled(Estado);
-        f.txtApellidos.setEnabled(Estado);
-        f.txtNombres.setEnabled(Estado);
-        f.txtEdad.setEnabled(Estado);
-        f.cbxSexo.setEnabled(Estado);
-        f.txtTelefono.setEnabled(Estado);
+    // El formulario queda listo para registrar al abrir y después de limpiar o guardar.
+    public static void Estado_Registro(frmPaciente f) {
+        f.txtDni.setEnabled(true);
+        f.txtApellidos.setEnabled(true);
+        f.txtNombres.setEnabled(true);
+        f.txtEdad.setEnabled(true);
+        f.cbxSexo.setEnabled(true);
+        f.txtTelefono.setEnabled(true);
 
-        f.btnNuevo.setEnabled(!Estado);
-        f.btnAgregar.setEnabled(Estado);
-        f.btnCancelar.setEnabled(Estado);
-        f.btnBuscar.setEnabled(!Estado);
+        f.btnAgregar.setEnabled(true);
+        f.btnCancelar.setEnabled(true);
+        f.btnBuscar.setEnabled(true);
         f.btnActualizar.setEnabled(false);
-        f.btnEliminar.setEnabled(!Estado);
-        f.tblDatos.setEnabled(!Estado);
+        f.btnEliminar.setEnabled(true);
+        f.tblDatos.setEnabled(true);
     }
 
     // Modo cuando se selecciona o busca un paciente para actualizarlo o eliminarlo
@@ -34,7 +33,6 @@ public class ProcesosPacientes {
         f.cbxSexo.setEnabled(true);
         f.txtTelefono.setEnabled(true);
 
-        f.btnNuevo.setEnabled(false);
         f.btnAgregar.setEnabled(false);
         f.btnCancelar.setEnabled(true);
         f.btnBuscar.setEnabled(true);

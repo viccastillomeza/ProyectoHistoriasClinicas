@@ -35,11 +35,6 @@ public class ControlPaciente {
         validacion.opcion(vista.cbxSexo, "Sexo");
         validacion.positivo(vista.txtTelefono, "Teléfono");
 
-        vista.btnNuevo.addActionListener(e -> {
-            limpiar();
-            ProcesosPacientes.Estado_Botones(true, vista);
-            vista.txtDni.requestFocusInWindow();
-        });
         vista.btnCancelar.addActionListener(e -> limpiar());
         vista.btnAgregar.addActionListener(e -> guardar(false));
         vista.btnActualizar.addActionListener(e -> guardar(true));
@@ -50,7 +45,7 @@ public class ControlPaciente {
         vista.btnEliminar.addActionListener(e -> eliminar());
         vista.tblDatos.getSelectionModel().addListSelectionListener(e -> {
             int fila = SeleccionRegistro.filaSeleccionada(vista.tblDatos);
-            if (!e.getValueIsAdjusting() && fila >= 0 && !vista.btnAgregar.isEnabled()) cargar(fila);
+            if (!e.getValueIsAdjusting() && fila >= 0) cargar(fila);
         });
         recargar();
     }
@@ -68,7 +63,7 @@ public class ControlPaciente {
         validacion.limpiar();
         vista.tblDatos.clearSelection();
         ProcesosPacientes.LimpiarEntradas(vista);
-        ProcesosPacientes.Estado_Botones(false, vista);
+        ProcesosPacientes.Estado_Registro(vista);
     }
 
     private int buscar(boolean porNombre) {
